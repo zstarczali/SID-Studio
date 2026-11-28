@@ -3878,6 +3878,31 @@ function _sidExtPause() {
   _sidExtSetStatus("paused");
 }
 
+// A tune cut off mid-wave clicks, the more so on the 6581 with its large DC level: its
+// buffers go through a gain of their own that falls to 0 in _SID_EXT_STOP_FADE_S, then stop.
+// The next tune starts on the player's chain at once. A paused (suspended) context is silent.
+const _SID_EXT_STOP_FADE_S = 0.015;
+function _sidExtFadeOutSources() {
+  const ac = _sidExtAudio;
+  const sources = Array.from(_sidExtSources);
+  _sidExtSources.clear();
+  if (!sources.length) return;
+  if (!ac || ac.state !== "running" || !_sidExtGain) {
+    sources.forEach(function(src) { try { src.stop(); } catch (_) {} });
+    return;
+  }
+  const now = ac.currentTime, end = now + _SID_EXT_STOP_FADE_S;
+  const level = (_playerNormNode && _playerNormNode.context === ac ? _playerNormNode.gain.value : 1) *
+    (_sidExtFadeNode && _sidExtFadeNode.context === ac ? _sidExtFadeNode.gain.value : 1);
+  const out = ac.createGain();
+  out.gain.setValueAtTime(level, now);
+  out.gain.linearRampToValueAtTime(0, end);
+  out.connect(_sidExtGain);
+  sources.forEach(function(src) {
+    try { src.disconnect(); src.connect(out); src.stop(end); } catch (_) { try { src.stop(); } catch (__) {} }
+  });
+  setTimeout(function() { try { out.disconnect(); } catch (_) {} }, 200);
+}
 function _sidExtStop() {
   if (_sidExternalCore) _sidExternalCoreStop(true);
   _sidExtSetStatus("stopped");
@@ -6100,8 +6125,7 @@ function _sidExternalCoreStop(keepDialog = false) {
   _sidExternalCore = null;
   state.active = false;
   if (state.timer) clearInterval(state.timer);
-  _sidExtSources.forEach(function(src){ try { src.stop(); } catch (_) {} });
-  _sidExtSources.clear();
+  _sidExtFadeOutSources();
   if (state.paused && _sidExtAudio) _sidExtAudio.resume();
   if (!keepDialog) _sidPlayerHideWindow();
   if (state.kind === "mod") { _modCall("close").catch(function() {}); return; }

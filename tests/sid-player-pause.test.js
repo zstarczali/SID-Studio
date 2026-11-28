@@ -54,6 +54,7 @@ function setup() {
   };
   vm.createContext(ctx);
   vm.runInContext(`var _sidExtFadeNode = null; 
+    const _SID_EXT_STOP_FADE_S = 0.015;
     var _sidAudio = null, _sidMasterGain = null, _sidMasterVol = 0.6, _sidExtAudio = null, _sidExtGain = null, _sidVizVa = null, _sidVizExt = null;
     const _PLAYER_NORM_TARGET_DB = -18, _PLAYER_NORM_MAX_DB = 12;
     var _playerNormalize = false, _playerNormNode = null;
@@ -69,7 +70,7 @@ function setup() {
     function showViceToast() {}
     function _sidExtStop() {}
     function _sidExtSetStatus(s) { _sidExtStatus = s; }
-    ${["_sidEnsureAudio", "_sidPlayerAudio", "_sidPlayBuffer", "_sidDecodePcm16", "_sidExternalCoreStop", "_sidExtPlay", "_sidExtPause", "_sidApplyMasterVolume", "_sidVizTap", "_sidVizAnalysers",
+    ${["_sidEnsureAudio", "_sidPlayerAudio", "_sidPlayBuffer", "_sidDecodePcm16", "_sidExternalCoreStop", "_sidExtFadeOutSources", "_sidExtPlay", "_sidExtPause", "_sidApplyMasterVolume", "_sidVizTap", "_sidVizAnalysers",
       "_normMeterNew", "_normMeterAdd", "_normLoudness", "_playerNormGain", "_playerNormOutput", "_sidExtFadeOutput", "_playerNormApply"].map(fn).join("\n")}
     async ${fn("_vaSidPlayFileBytes")}
     this.api = {
@@ -179,4 +180,35 @@ test("the spectrum hears the player and the editor", async () => {
   assert.equal(api.analysers().length, 1);
   api.editorNote();
   assert.equal(api.analysers().length, 2);
+});
+
+test("switching tunes fades the old one out instead of cutting it mid-wave", () => {
+  const src = fs.readFileSync(path.join(__dirname, "..", "www", fs.existsSync(path.join(__dirname, "..", "www", "sid-editor.js")) ? "sid-editor.js" : "app.js"), "utf8");
+  const fnText = (name) => {
+    const start = src.indexOf(`function ${name}(`);
+    let depth = 0, i = src.indexOf("{", start);
+    for (; i < src.length; i++) { if (src[i] === "{") depth++; else if (src[i] === "}" && --depth === 0) break; }
+    return src.slice(start, i + 1);
+  };
+  const ramps = [];
+  const makeGain = () => ({ gain: { value: 1, setValueAtTime(v, t) { ramps.push(["set", v, t]); }, linearRampToValueAtTime(v, t) { ramps.push(["ramp", v, t]); } }, connect() {}, disconnect() {} });
+  const source = () => ({ to: "chain", stopped: null, disconnect() { this.to = null; }, connect(n) { this.to = n; }, stop(t = "now") { this.stopped = t; } });
+  const ac = { state: "running", currentTime: 10, createGain: makeGain };
+  const a = source(), b = source();
+  const ctx = { setTimeout() {}, Array, _sidExtAudio: ac, _sidExtGain: makeGain(), _sidExtSources: new Set([a, b]),
+    _playerNormNode: Object.assign(makeGain(), { context: ac }), _sidExtFadeNode: Object.assign(makeGain(), { context: ac }) };
+  ctx._playerNormNode.gain.value = 2;
+  ctx._sidExtFadeNode.gain.value = 0.5;
+  vm.createContext(ctx);
+  vm.runInContext(`const _SID_EXT_STOP_FADE_S = 0.015;\n${fnText("_sidExtFadeOutSources")}\nthis.run = _sidExtFadeOutSources;`, ctx);
+  ctx.run();
+  assert.equal(ctx._sidExtSources.size, 0);
+  for (const s of [a, b]) { assert.notEqual(s.to, "chain"); assert.ok(Math.abs(s.stopped - 10.015) < 1e-9); }
+  assert.deepEqual(ramps, [["set", 1, 10], ["ramp", 0, 10.015]]);
+  // paused: the context is suspended and silent, the buffers just stop
+  const c = source();
+  ac.state = "suspended";
+  ctx._sidExtSources.add(c);
+  ctx.run();
+  assert.equal(c.stopped, "now");
 });
