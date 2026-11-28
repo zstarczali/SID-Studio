@@ -1,11 +1,14 @@
-VA SID STUDIO 1.8.6 - INSTALLATION GUIDE
+VA SID STUDIO 1.8.7 - INSTALLATION GUIDE
 ==================================
 
 This guide covers installation on Windows, Linux and macOS.
 
 Project: https://github.com/zstarczali/va-sid-editor
 
-New in 1.8.6: MIDI controllers on the knobs and on the Play, Stop,
+New in 1.8.7: SID Player: a tune picked again starts from its first
+subtune, First / Last subtune buttons, and the subtune buttons work
+while a tune is still starting, no click at the start with VA SID Core,
+and the Studio lettering on the splash is text. 1.8.6: MIDI controllers on the knobs and on the Play, Stop,
 Record and Undo buttons (right-click → MIDI Learn), the MIDI input is
 remembered and connected at start, .mid import and export, and the
 Studio lettering on the splash and in About. 1.8.5: wave table steps with their own length, pulse width and
