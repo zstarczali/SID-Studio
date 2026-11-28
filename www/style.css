@@ -2615,6 +2615,8 @@ html[data-theme="c64"] .splash-loader-bar { background: #a59bf0; }
   letter-spacing: 0.04em;
   white-space: nowrap;
 }
+/* the Studio lettering as text, like on the C64 Visual Assembler splash (Pacifico 1.7rem); it sits on the logo under COMMODORE 64 */
+.splash-panel .splash-studio { position: relative; top: -90px; height: 0; margin: 0 0 -10px; overflow: visible; pointer-events: none; font-size: 1.7rem; color: #ffb347; }
 .splash-powered { display: flex; align-items: center; gap: 8px; margin-top: -2px; opacity: 0.75; }
 .splash-powered span {
   font-family: 'IBM Plex Mono', monospace;

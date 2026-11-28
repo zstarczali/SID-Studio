@@ -1,6 +1,6 @@
 # VA SID Studio — User Manual
 
-**Version 1.8.6**
+**Version 1.8.7**
 
 VA SID Studio is a Commodore 64 SID music player and tracker for the desktop. It plays `.sid` files, including the whole High Voltage SID Collection, and Amiga and PC tracker modules, including the Modland collection, and lets you write tunes that run on a real C64. It is the SID part of [C64 Visual Assembler](https://www.c64va.pro/) as a standalone app.
 
@@ -82,7 +82,7 @@ The window is called **MOD Player** while a module plays (and, when nothing play
 | Group | Buttons |
 |---|---|
 | Transport | Previous, Play, Pause, Stop, Next, Shuffle |
-| Subtunes and seek | Play subtunes in sequence, Back 10 s, Forward 10 s |
+| Subtunes and seek | Play subtunes in sequence, Back 10 s, Forward 10 s; First / Previous / Next / Last subtune next to the tune's details |
 | Tools | Spectrum analyzer, Channel curves, Normalize volume, HVSC, Modland, Add .sid files or modules, Open playlist, Save playlist, Remove duplicates, Keep only starred tunes, Clear playlist |
 | Volume | **Master volume** knob, shared with the SID Editor |
 
@@ -102,8 +102,9 @@ The window is called **MOD Player** while a module plays (and, when nothing play
 ### Position and subtunes
 
 - Drag the **position bar** or use **Back / Forward 10 s** to seek. The skipped part runs silently, so a long jump can take a moment.
-- A file with several songs shows **‹ 1 / 3 ›** next to its details, to step between subtunes.
-- **Play subtunes in sequence:** the list-and-play button before **Back 10 s** enables automatic playback of the remaining songs inside the current file. It is on by default and highlighted when enabled; the app remembers your choice across restarts. Starting from the selected subtune, playback advances to the next subtune in numerical order, then to the next playlist file after the final subtune. This also works with a single SID file and with **Shuffle** enabled; shuffle chooses the next file after its remaining subtunes have played. Turn the button off to advance directly to the next playlist file instead. The manual **Next** button always skips to the next file.
+- A file with several songs shows **|‹ ‹ 1 / 3 › ›|** next to its details: **‹** / **›** step to the previous / next subtune, **|‹** / **›|** jump to the first / last one. A playing tune restarts on the new subtune at once, also while it is still starting.
+- A tune you pick again (in the playlist, with **Next** / **Previous**, or as an HVSC or Modland result) starts from its first subtune, even when its subtunes had played on or the file names a later start song.
+- **Play subtunes in sequence:** the list-and-play button before **Back 10 s** enables automatic playback of the remaining songs inside the current file. It is on by default and highlighted when enabled; the app remembers your choice across restarts. Starting from the current subtune, playback advances to the next subtune in numerical order, then to the next playlist file after the final subtune. This also works with a single SID file and with **Shuffle** enabled; shuffle chooses the next file after its remaining subtunes have played. Turn the button off to advance directly to the next playlist file instead. The manual **Next** button always skips to the next file.
 - **When a tune ends:** automatic advancement uses the current subtune's HVSC length when available, or the module's known length. Without a known length it advances after 3 minutes. For a SID file, any remaining subtunes play first when **Play subtunes in sequence** is on. Many tunes and modules never end, they just loop: **Fade out at the end** in [Settings](#16-settings) (10 s by default) fades the tune out over its last seconds before the player moves on. At the end of the playlist, with shuffle off, the player stops after the last tune has faded out; with the fade off, the final SID subtune keeps playing until you stop it, and the last module stops at its end.
 - **Modules with several songs** (some `.xm`, `.it` and game modules) show the same **‹ 1 / 3 ›** once the module has started.
 

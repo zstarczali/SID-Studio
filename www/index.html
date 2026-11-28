@@ -15,6 +15,7 @@
     <div class="splash-panel">
       <img class="splash-image" src="assets/splash.png" alt="VA SID Studio">
       <div class="splash-loader"><div class="splash-loader-bar"></div></div>
+      <span class="va-studio splash-studio" aria-hidden="true">Studio</span>
       <div class="splash-ready" aria-live="polite"><span id="splash-ready-text"></span><span class="splash-cursor" aria-hidden="true"></span></div>
       <p class="splash-version" id="splash-version"></p>
       <div class="splash-powered"><span>Powered by Visual Macro Assembler &amp; VA SID Core</span></div>
@@ -156,9 +157,11 @@
         <div class="websid-play-meta-row">
           <div class="websid-play-meta" id="websid-play-meta"></div>
           <div class="websid-play-tools" id="websid-play-song-row" hidden>
+            <button id="websid-play-song-first" class="websid-play-tool" type="button" aria-label="First subtune"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 3.5 6 8l5 4.5M4 3.5v9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <button id="websid-play-song-prev" class="websid-play-tool" type="button" aria-label="Previous subtune"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5 8l5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <span id="websid-play-song" class="websid-play-song">1 / 1</span>
             <button id="websid-play-song-next" class="websid-play-tool" type="button" aria-label="Next subtune"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 11 8l-5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button id="websid-play-song-last" class="websid-play-tool" type="button" aria-label="Last subtune"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5 10 8l-5 4.5M12 3.5v9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </div>
         </div>
         <div class="websid-play-seek-row">
