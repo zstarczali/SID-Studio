@@ -5,7 +5,7 @@
 - SID Player: a tune with several subtunes starts from its **first subtune** when you pick it again (in the playlist, with **Next** / **Previous**, or as an HVSC or Modland result), also when its subtunes had played on, or when the file names a later start song. Before, it went on with the subtune where it had stopped.
 - SID Player: **First subtune** and **Last subtune** buttons (**|‹** and **›|**) next to **‹ 1 / 3 ›**.
 - SID Player: the subtune buttons work while a tune is still starting. Before, a click in the first moments only changed the number, and the old subtune played on.
-- SID Editor and SID Player: no click at the start of a tune with VA SID Core (note previews, Play and .sid files): the chip settles on its volume before the first sample, as it did on reSID. With reSID on the 6581 the SID Player starts without its thump too. Switching to another tune fades the old one out in 15 ms instead of cutting it off mid-wave, which clicked on the 6581.
+- SID Editor and SID Player: no click at the start of a tune with VA SID Core (note previews, Play and .sid files): the chip settles on its volume before the first sample, as it did on reSID. With reSID on the 6581 the SID Player starts without its thump too. Switching to another tune fades the old one out in 40 ms instead of cutting it off mid-wave, which clicked on the 6581.
 - Splash screen: the **Studio** lettering is text now, in the same font and size as on the C64 Visual Assembler splash (it was part of the picture and a third larger).
 
 ## 1.8.6 - 2026-11-27
