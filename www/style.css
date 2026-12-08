@@ -2738,9 +2738,13 @@ html[data-theme="christmas"] #app-toolbar > .main-tb-btn:nth-of-type(6n+3) { col
 html[data-theme="christmas"] #app-toolbar > .main-tb-btn:nth-of-type(6n+4) { color: var(--xm-blue); }
 html[data-theme="christmas"] #app-toolbar > .main-tb-btn:nth-of-type(6n+5) { color: var(--xm-pink); }
 html[data-theme="christmas"] #app-toolbar > .main-tb-btn:nth-of-type(6n) { color: var(--xm-cyan); }
-html[data-theme="christmas"] #app-toolbar > .main-tb-btn--active,
+/* a pressed toggle: a lit tint of its own garland colour (currentColor), not a white block */
+html[data-theme="christmas"] #app-toolbar > .main-tb-btn--active {
+  background: color-mix(in srgb, currentColor 24%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 55%, transparent), 0 0 8px color-mix(in srgb, currentColor 35%, transparent);
+}
 html[data-theme="christmas"] #app-toolbar > .main-tb-btn--active:hover {
-  background: #ffffff;
+  background: color-mix(in srgb, currentColor 32%, transparent);
 }
 :is(html[data-theme="christmas"]) :is(.sid-hdr, .websid-play-header, .sid-vkbd-hdr, .sid-trk-float-hdr) {
   background: linear-gradient(90deg, #0d5a3e, #0b2a5b);
