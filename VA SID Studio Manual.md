@@ -1,6 +1,6 @@
 # VA SID Studio — User Manual
 
-**Version 1.8.8**
+**Version 1.8.9**
 
 VA SID Studio is a Commodore 64 SID music player and tracker for the desktop. It plays `.sid` files, including the whole High Voltage SID Collection, and Amiga and PC tracker modules, including the Modland collection, and lets you write tunes that run on a real C64. It is the SID part of [C64 Visual Assembler](https://www.c64va.pro/) as a standalone app.
 
@@ -208,7 +208,7 @@ The SID Editor is a tracker with 3 voices, or 6 with a [second SID](#13-two-sids
 
 | Area | Purpose |
 |---|---|
-| **Header** | **Files** menu, the engine in use, the tune's title. Drag it to move the window. |
+| **Header** | **Files** menu, the engine in use, the tune's title, **Master volume**. Drag it to move the window. |
 | **Instrument, Waveform, ADSR, Filter, Vibrato, PWM, Gate, Table** | The [instrument](#6-instruments) being edited. |
 | **Song** | The [order of patterns](#8-song-and-patterns) that make up the tune. |
 | **Tracker** | Pattern selection, speed, octave, tools, the LCD and the transport buttons. |
@@ -223,7 +223,7 @@ Press **Esc** or × to close the editor. This stops playback and saves the tune 
 
 ## 6. Instruments
 
-Each instrument holds a full sound setting. The list holds them in order, and the number in the list is the one you see in the tracker, in hexadecimal. **+** adds an instrument and **−** deletes the current one: the notes that play it switch to the instrument before it, after a question, and the later numbers move down. Files → **Delete unused instruments** removes every instrument no note plays. The field next to them names the current one. **Preview** plays it as an A-4 note.
+Each instrument holds a full sound setting. The list holds them in order, and the number in the list is the one you see in the tracker, in hexadecimal. **‹** and **›** step to the previous and the next one. **+** adds an instrument and **−** deletes the current one: the notes that play it switch to the instrument before it, after a question, and the later numbers move down. Files → **Delete unused instruments** removes every instrument no note plays. The field next to them names the current one. **Preview** plays it as an A-4 note.
 
 Most values are set with knobs: drag them, or use the mouse wheel or the arrow keys.
 
