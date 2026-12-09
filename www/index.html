@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="sid-editor.css">
 </head>
 <body>
   <div id="splash-screen" class="splash-screen">
@@ -247,16 +248,30 @@
           <input type="file" id="sid-sid-file" accept=".sid" hidden>
           <input type="file" id="sid-mid-file" accept=".mid,.midi,.smf,.kar,audio/midi" hidden>
         </div>
-        <span class="sid-title">SID EDITOR</span>
+        <span class="sid-title sid-brand"><b>SID</b> EDITOR</span>
         <span id="sid-engine-name" class="sid-engine-name"></span>
         <span id="sid-tune-title" class="sid-tune-title"></span>
+          <div class="sid-master-vol-wrap">
+            <span class="sid-master-vol-lbl" id="sid-ed-master-vol-lbl">Master volume</span>
+            <div id="sid-ed-master-vol" class="websid-play-knob" role="slider" tabindex="0" aria-label="Master volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60">
+              <svg viewBox="0 0 40 40" aria-hidden="true">
+                <path class="websid-play-knob-track" d=""/>
+                <path class="websid-play-knob-value" d=""/>
+                <circle class="websid-play-knob-body" cx="20" cy="20" r="11.5"/>
+                <line class="websid-play-knob-pointer" x1="20" y1="20" x2="20" y2="11"/>
+              </svg>
+            </div>
+            <span id="sid-ed-master-vol-val" class="sid-master-vol-val">60</span>
+          </div>
         <button id="sid-close" class="sid-xbtn" type="button" aria-label="Close">×</button>
       </div>
       <div class="sid-body">
-        <!-- Instrument + waveform -->
-        <div class="sid-row sid-inst-row">
+        <!-- Instrument -->
+        <div class="sid-row sid-inst-row sid-panel">
           <span class="sid-lbl">INSTRUMENT</span>
+          <button id="sid-inst-prev" class="ce-tool-btn" type="button" aria-label="Previous instrument"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></button>
           <select id="sid-inst-sel" class="sid-select"></select>
+          <button id="sid-inst-next" class="ce-tool-btn" type="button" aria-label="Next instrument"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
           <button id="sid-inst-add" class="sid-mini-btn" type="button" aria-label="Add instrument">+</button>
           <button id="sid-inst-del" class="sid-mini-btn" type="button" aria-label="Delete instrument">−</button>
           <input id="sid-inst-name" class="sid-input" type="text" value="New Sound">
@@ -274,77 +289,77 @@
             <label class="me-check sid-midi-poly"><input type="checkbox" id="sid-midi-poly"> <span id="sid-midi-poly-label">Poly record</span></label>
           </div>
         </div>
-        <div class="sid-row sid-wave-row">
-          <span class="sid-lbl">WAVEFORM</span>
-          <label class="sid-check"><input type="checkbox" id="sid-tri"> <span>TRI</span></label>
-          <label class="sid-check"><input type="checkbox" id="sid-saw"> <span>SAW</span></label>
-          <label class="sid-check"><input type="checkbox" id="sid-pul" checked> <span>PUL</span></label>
-          <label class="sid-check"><input type="checkbox" id="sid-noi"> <span>NOI</span></label>
-          <label class="sid-check sid-check--mod" id="sid-ring-wrap"><input type="checkbox" id="sid-ring"> <span>RING</span></label>
-          <label class="sid-check sid-check--mod" id="sid-sync-wrap"><input type="checkbox" id="sid-sync"> <span>SYNC</span></label>
-          <span class="sid-mini-lbl">PW:</span>
-          <input type="range" id="sid-pw" min="0" max="4095" value="2048" class="sid-range">
-          <span id="sid-pw-val" class="sid-num">2048</span>
-          <div class="sid-master-vol-wrap">
-            <span class="sid-master-vol-lbl" id="sid-ed-master-vol-lbl">Master volume</span>
-            <div id="sid-ed-master-vol" class="websid-play-knob" role="slider" tabindex="0" aria-label="Master volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60">
-              <svg viewBox="0 0 40 40" aria-hidden="true">
-                <path class="websid-play-knob-track" d=""/>
-                <path class="websid-play-knob-value" d=""/>
-                <circle class="websid-play-knob-body" cx="20" cy="20" r="11.5"/>
-                <line class="websid-play-knob-pointer" x1="20" y1="20" x2="20" y2="11"/>
-              </svg>
+        <!-- Sound | filter + gate | wave table -->
+        <div class="sid-panels">
+          <section class="sid-panel sid-panel--sound">
+            <div class="sid-row sid-wave-row">
+              <span class="sid-lbl">WAVEFORM</span>
+              <div class="sid-seg">
+                <label class="sid-check"><input type="checkbox" id="sid-tri"> <span>TRI</span></label>
+                <label class="sid-check"><input type="checkbox" id="sid-saw"> <span>SAW</span></label>
+                <label class="sid-check"><input type="checkbox" id="sid-pul" checked> <span>PUL</span></label>
+                <label class="sid-check"><input type="checkbox" id="sid-noi"> <span>NOI</span></label>
+              </div>
+              <div class="sid-seg">
+                <label class="sid-check sid-check--mod" id="sid-ring-wrap"><input type="checkbox" id="sid-ring"> <span>RING</span></label>
+                <label class="sid-check sid-check--mod" id="sid-sync-wrap"><input type="checkbox" id="sid-sync"> <span>SYNC</span></label>
+              </div>
             </div>
-            <span id="sid-ed-master-vol-val" class="sid-master-vol-val">60</span>
-          </div>
-        </div>
-        <!-- ADSR + graph + filter -->
-        <div class="sid-mid">
-          <div class="sid-adsr">
-            <span class="sid-section">ADSR ENVELOPE</span>
-            <div class="sid-slider-row"><span class="sid-sl-lbl">A:</span><input type="range" id="sid-a" min="0" max="15" value="2" class="sid-range"><span id="sid-a-val" class="sid-num">2</span></div>
-            <div class="sid-slider-row"><span class="sid-sl-lbl">D:</span><input type="range" id="sid-d" min="0" max="15" value="8" class="sid-range"><span id="sid-d-val" class="sid-num">8</span></div>
-            <div class="sid-slider-row"><span class="sid-sl-lbl">S:</span><input type="range" id="sid-s" min="0" max="15" value="6" class="sid-range"><span id="sid-s-val" class="sid-num">6</span></div>
-            <div class="sid-slider-row"><span class="sid-sl-lbl">R:</span><input type="range" id="sid-r" min="0" max="15" value="4" class="sid-range"><span id="sid-r-val" class="sid-num">4</span></div>
-          </div>
-          <canvas id="sid-adsr-canvas" class="sid-adsr-canvas" width="280" height="170"></canvas>
-          <div class="sid-filter">
-            <span class="sid-section" id="sid-filter-title">FILTER</span>
-            <label class="sid-check sid-filt-route"><input type="checkbox" id="sid-filt"> <span id="sid-filt-lbl">Route this voice through the filter</span></label>
-            <div class="sid-filter-types">
-              <label class="sid-check"><input type="checkbox" id="sid-lp"> <span>LP</span></label>
-              <label class="sid-check"><input type="checkbox" id="sid-bp"> <span>BP</span></label>
-              <label class="sid-check"><input type="checkbox" id="sid-hp"> <span>HP</span></label>
-              <label class="sid-check sid-check--mod" id="sid-off3-wrap"><input type="checkbox" id="sid-off3"> <span>3 OFF</span></label>
+            <div class="sid-groups">
+            <div class="sid-group sid-adsr">
+              <span class="sid-section" id="sid-adsr-title">ADSR ENVELOPE</span>
+              <div class="sid-knobs">
+                <div class="sid-slider-row"><span class="sid-sl-lbl">A:</span><input type="range" id="sid-a" min="0" max="15" value="2" class="sid-range"><span id="sid-a-val" class="sid-num">2</span></div>
+                <div class="sid-slider-row"><span class="sid-sl-lbl">D:</span><input type="range" id="sid-d" min="0" max="15" value="8" class="sid-range"><span id="sid-d-val" class="sid-num">8</span></div>
+                <div class="sid-slider-row"><span class="sid-sl-lbl">S:</span><input type="range" id="sid-s" min="0" max="15" value="6" class="sid-range"><span id="sid-s-val" class="sid-num">6</span></div>
+                <div class="sid-slider-row"><span class="sid-sl-lbl">R:</span><input type="range" id="sid-r" min="0" max="15" value="4" class="sid-range"><span id="sid-r-val" class="sid-num">4</span></div>
+              </div>
             </div>
-            <div class="sid-filter-col">
-              <div class="sid-slider-row"><span class="sid-sl-lbl" id="sid-cut-lbl">Cut:</span><input type="range" id="sid-cut" min="0" max="2047" value="1400" class="sid-range"><span id="sid-cut-val" class="sid-num sid-num--w">1400</span></div>
-              <div class="sid-slider-row"><span class="sid-sl-lbl" id="sid-cut-speed-lbl">Sweep:</span><input type="range" id="sid-cut-speed" min="0" max="127" value="0" class="sid-range"><span id="sid-cut-speed-val" class="sid-num sid-num--w">0</span>
-                <label class="sid-check sid-check--mini" id="sid-cut-ping-wrap"><input type="checkbox" id="sid-cut-ping"> <span id="sid-cut-ping-lbl">Ping-pong</span></label></div>
+            <canvas id="sid-adsr-canvas" class="sid-adsr-canvas" width="280" height="110"></canvas>
+            <div class="sid-group">
+              <span class="sid-section" id="sid-pwm-title">PULSE WIDTH MODULATION</span>
+              <div class="sid-knobs">
+                <div class="sid-slider-row"><span class="sid-sl-lbl" id="sid-pw-lbl">PW</span><input type="range" id="sid-pw" min="0" max="4095" value="2048" class="sid-range"><span id="sid-pw-val" class="sid-num">2048</span></div>
+                <div class="sid-slider-row"><span class="sid-sl-lbl" id="sid-pwm-speed-lbl">Speed:</span><input type="range" id="sid-pwm-speed" min="0" max="255" value="0" class="sid-range"><span id="sid-pwm-speed-val" class="sid-num">0</span></div>
+                <div class="sid-slider-row"><span class="sid-sl-lbl" id="sid-pwm-min-lbl">Min:</span><input type="range" id="sid-pwm-min" min="0" max="4095" value="512" class="sid-range"><span id="sid-pwm-min-val" class="sid-num">512</span></div>
+                <div class="sid-slider-row"><span class="sid-sl-lbl" id="sid-pwm-max-lbl">Max:</span><input type="range" id="sid-pwm-max" min="0" max="4095" value="3584" class="sid-range"><span id="sid-pwm-max-val" class="sid-num">3584</span></div>
+              </div>
             </div>
-            <div class="sid-filter-col sid-filter-col--sep">
-              <div class="sid-slider-row"><span class="sid-sl-lbl" id="sid-cut-end-lbl">End:</span><input type="range" id="sid-cut-end" min="0" max="2047" value="1400" class="sid-range"><span id="sid-cut-end-val" class="sid-num sid-num--w">1400</span></div>
-              <div class="sid-slider-row"><span class="sid-sl-lbl" id="sid-res-lbl">Res:</span><input type="range" id="sid-res" min="0" max="15" value="0" class="sid-range"><span id="sid-res-val" class="sid-num sid-num--w">0</span></div>
+            <div class="sid-group">
+              <span class="sid-section" id="sid-vib-title">VIBRATO</span>
+              <div class="sid-knobs">
+                <div class="sid-slider-row"><span class="sid-sl-lbl" id="sid-vib-depth-lbl">Depth:</span><input type="range" id="sid-vib-depth" min="0" max="15" value="0" class="sid-range"><span id="sid-vib-depth-val" class="sid-num">0</span></div>
+                <div class="sid-slider-row"><span class="sid-sl-lbl" id="sid-vib-speed-lbl">Speed:</span><input type="range" id="sid-vib-speed" min="0" max="15" value="0" class="sid-range"><span id="sid-vib-speed-val" class="sid-num">0</span></div>
+                <div class="sid-slider-row"><span class="sid-sl-lbl" id="sid-vib-delay-lbl">Delay:</span><input type="range" id="sid-vib-delay" min="0" max="255" value="0" class="sid-range"><span id="sid-vib-delay-val" class="sid-num">0</span></div>
+              </div>
             </div>
-          </div>
-        </div>
-        <!-- Modulation, gate / hard restart, wave + arpeggio table -->
-        <div class="sid-mid sid-adv">
-          <div class="sid-adv-col">
-            <span class="sid-section" id="sid-vib-title">VIBRATO</span>
-            <div class="sid-slider-row"><span class="sid-sl-lbl sid-sl-lbl--w" id="sid-vib-delay-lbl">Delay:</span><input type="range" id="sid-vib-delay" min="0" max="255" value="0" class="sid-range"><span id="sid-vib-delay-val" class="sid-num sid-num--w">0</span></div>
-            <div class="sid-slider-row"><span class="sid-sl-lbl sid-sl-lbl--w" id="sid-vib-speed-lbl">Speed:</span><input type="range" id="sid-vib-speed" min="0" max="15" value="0" class="sid-range"><span id="sid-vib-speed-val" class="sid-num sid-num--w">0</span></div>
-            <div class="sid-slider-row"><span class="sid-sl-lbl sid-sl-lbl--w" id="sid-vib-depth-lbl">Depth:</span><input type="range" id="sid-vib-depth" min="0" max="15" value="0" class="sid-range"><span id="sid-vib-depth-val" class="sid-num sid-num--w">0</span></div>
-            <span class="sid-section sid-section--sub" id="sid-pwm-title">PULSE WIDTH MODULATION</span>
-            <div class="sid-slider-row"><span class="sid-sl-lbl sid-sl-lbl--w" id="sid-pwm-speed-lbl">Speed:</span><input type="range" id="sid-pwm-speed" min="0" max="255" value="0" class="sid-range"><span id="sid-pwm-speed-val" class="sid-num sid-num--w">0</span></div>
-            <div class="sid-slider-row"><span class="sid-sl-lbl sid-sl-lbl--w" id="sid-pwm-min-lbl">Min:</span><input type="range" id="sid-pwm-min" min="0" max="4095" value="512" class="sid-range"><span id="sid-pwm-min-val" class="sid-num sid-num--w">512</span></div>
-            <div class="sid-slider-row"><span class="sid-sl-lbl sid-sl-lbl--w" id="sid-pwm-max-lbl">Max:</span><input type="range" id="sid-pwm-max" min="0" max="4095" value="3584" class="sid-range"><span id="sid-pwm-max-val" class="sid-num sid-num--w">3584</span></div>
-          </div>
-          <div class="sid-adv-col sid-adv-col--gate">
-            <span class="sid-section" id="sid-gate-title">GATE</span>
-            <div class="sid-slider-row"><span class="sid-sl-lbl sid-sl-lbl--w" id="sid-gate-timer-lbl">Gate timer:</span><input type="range" id="sid-gate-timer" min="0" max="15" value="0" class="sid-range"><span id="sid-gate-timer-val" class="sid-num sid-num--w">0</span></div>
-            <label class="sid-check" id="sid-hr-wrap"><input type="checkbox" id="sid-hr"> <span id="sid-hr-lbl">Hard restart</span></label>
-            <div class="sid-slider-row sid-first-row"><span class="sid-sl-lbl sid-sl-lbl--w" id="sid-first-wave-lbl">First frame:</span>
+            </div>
+          </section>
+          <section class="sid-panel sid-panel--filter">
+            <div class="sid-row">
+              <span class="sid-section" id="sid-filter-title">FILTER</span>
+              <div class="sid-seg sid-filter-types">
+                <label class="sid-check"><input type="checkbox" id="sid-lp"> <span>LP</span></label>
+                <label class="sid-check"><input type="checkbox" id="sid-bp"> <span>BP</span></label>
+                <label class="sid-check"><input type="checkbox" id="sid-hp"> <span>HP</span></label>
+              </div>
+            </div>
+            <div class="sid-row sid-filt-route">
+              <label class="sid-check sid-filt-route"><input type="checkbox" id="sid-filt"> <span id="sid-filt-lbl">Route this voice through the filter</span></label>
+            </div>
+            <div class="sid-knobs">
+                <div class="sid-slider-row"><span class="sid-sl-lbl" id="sid-cut-lbl">Cut:</span><input type="range" id="sid-cut" min="0" max="2047" value="1400" class="sid-range"><span id="sid-cut-val" class="sid-num">1400</span></div>
+                <div class="sid-slider-row"><span class="sid-sl-lbl" id="sid-cut-end-lbl">End:</span><input type="range" id="sid-cut-end" min="0" max="2047" value="1400" class="sid-range"><span id="sid-cut-end-val" class="sid-num">1400</span></div>
+                <div class="sid-slider-row"><span class="sid-sl-lbl" id="sid-cut-speed-lbl">Sweep:</span><input type="range" id="sid-cut-speed" min="0" max="127" value="0" class="sid-range"><span id="sid-cut-speed-val" class="sid-num">0</span></div>
+                <div class="sid-slider-row"><span class="sid-sl-lbl" id="sid-res-lbl">Res:</span><input type="range" id="sid-res" min="0" max="15" value="0" class="sid-range"><span id="sid-res-val" class="sid-num">0</span></div>
+            </div>
+            <div class="sid-row sid-filt-more"><label class="sid-check sid-check--mini" id="sid-cut-ping-wrap"><input type="checkbox" id="sid-cut-ping"> <span id="sid-cut-ping-lbl">Ping-pong</span></label><label class="sid-check sid-check--mod" id="sid-off3-wrap"><input type="checkbox" id="sid-off3"> <span>3 OFF</span></label></div>
+            <span class="sid-section sid-section--sub" id="sid-gate-title">GATE</span>
+            <div class="sid-gate">
+              <div class="sid-knobs"><div class="sid-slider-row"><span class="sid-sl-lbl" id="sid-gate-timer-lbl">Gate timer:</span><input type="range" id="sid-gate-timer" min="0" max="15" value="0" class="sid-range"><span id="sid-gate-timer-val" class="sid-num">0</span></div></div>
+              <div class="sid-gate-opts">
+                <label class="sid-check" id="sid-hr-wrap"><input type="checkbox" id="sid-hr"> <span id="sid-hr-lbl">Hard restart</span></label>
+                <div class="sid-first-row"><span class="sid-sl-lbl" id="sid-first-wave-lbl">First frame:</span>
               <select id="sid-first-wave" class="sid-select">
                 <option value="0">Off</option>
                 <option value="9">$09 Test + gate</option>
@@ -354,9 +369,11 @@
                 <option value="33">$21 Saw</option>
                 <option value="17">$11 Triangle</option>
               </select></div>
+              </div>
+            </div>
             <p class="sid-adv-hint" id="sid-gate-hint">Gate timer: the gate is released this many frames before the next note (keep it below Speed). Hard restart also zeroes ADSR then, for a clean, click-free attack.</p>
-          </div>
-          <div class="sid-adv-col sid-adv-col--table">
+          </section>
+          <section class="sid-panel sid-panel--table">
             <span class="sid-section" id="sid-table-title">WAVE / ARPEGGIO TABLE</span>
             <div class="sid-table-ctl">
               <span class="sid-mini-lbl" id="sid-table-speed-lbl">Speed:</span>
@@ -369,7 +386,7 @@
             </div>
             <div id="sid-table-steps" class="sid-table-steps"></div>
             <button id="sid-table-add" class="sid-mini-btn" type="button">+ Step</button>
-          </div>
+          </section>
         </div>
         <div id="sid-tracker-dock" class="sid-tracker-dock">
         <div id="sid-tracker-section" class="sid-tracker-section">

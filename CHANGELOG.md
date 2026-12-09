@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.9 - 2026-12-10
+
+- SID Editor: a new look. The controls stand in rounded panels (instrument; sound; filter and gate; wave / arpeggio table), the knobs are larger, with their name above and their value below, and the switches are round. In the **Dark**, **OLED** and **Black** themes the editor is charcoal with orange; the other themes keep their own colours.
+- SID Editor: the waveform, **RING** / **SYNC**, **LP / BP / HP**, **Play**, **SID** and **PAL / NTSC** are pill-shaped buttons, and the ADSR graph is drawn in the theme's colour.
+- SID Editor: **Previous instrument** and **Next instrument** buttons (**‹** and **›**) beside the instrument list.
+- SID Editor: the window is wider (1180 px), **Master volume** is in the header, and the ADSR knobs are labelled **Attack**, **Decay**, **Sustain** and **Release**.
+
 ## 1.8.8 - 2026-12-08
 
 - Christmas theme: a pressed toolbar button (SID Editor, SID Player, the Christmas tree, the update button) is lit in its own garland colour instead of turning into a white block.
