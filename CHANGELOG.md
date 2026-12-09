@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.8 - 2026-12-08
+
+- Christmas theme: a pressed toolbar button (SID Editor, SID Player, the Christmas tree, the update button) is lit in its own garland colour instead of turning into a white block.
+
 ## 1.8.7 - 2026-11-28
 
 - SID Player: a tune with several subtunes starts from its **first subtune** when you pick it again (in the playlist, with **Next** / **Previous**, or as an HVSC or Modland result), also when its subtunes had played on, or when the file names a later start song. Before, it went on with the subtune where it had stopped.
