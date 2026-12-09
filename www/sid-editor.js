@@ -1341,7 +1341,7 @@ function _sidMakeParamKnob(input) {
   knob.className = "websid-play-knob sid-param-knob";
   knob.tabIndex = 0;
   knob.setAttribute("role", "slider");
-  knob.setAttribute("aria-label", input.getAttribute("aria-label") || input.closest(".sid-slider-row")?.querySelector(".sid-sl-lbl")?.textContent || input.closest(".sid-wave-row")?.querySelector(".sid-mini-lbl")?.textContent || input.id);
+  knob.setAttribute("aria-label", input.getAttribute("aria-label") || input.closest(".sid-slider-row")?.querySelector(".sid-sl-lbl")?.textContent || input.id);
   knob.setAttribute("aria-valuemin", input.min);
   knob.setAttribute("aria-valuemax", input.max);
   knob.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true"><path class="websid-play-knob-track" d=""/><path class="websid-play-knob-value" d=""/><circle class="websid-play-knob-body" cx="20" cy="20" r="11.5"/><line class="websid-play-knob-pointer" x1="20" y1="20" x2="20" y2="11"/></svg>';
@@ -1360,6 +1360,47 @@ function _sidMakeParamKnob(input) {
     return (Number(input.value) - min) * 100 / Math.max(1, max - min);
   }, set);
   _sidParamKnobSync(input);
+}
+
+/* A short select as a row of pill buttons. The select stays the value, hidden: the code goes on
+   setting it and listening to its "change". */
+function _sidMakeSegment(select) {
+  if (!select || select.hidden || select._segment) return;
+  const box = document.createElement("div");
+  box.className = "sid-seg sid-seg--select";
+  box.setAttribute("role", "group");
+  const render = function() {
+    box.setAttribute("aria-label", select.getAttribute("aria-label") || "");
+    box.replaceChildren(...[...select.options].map(function(o) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = o.textContent;
+      b.setAttribute("aria-pressed", String(o.selected));
+      b.addEventListener("click", function() {
+        if (select.value === o.value) return;
+        select.value = o.value;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+        const again = box.children[select.selectedIndex];
+        if (again) again.focus();
+      });
+      return b;
+    }));
+  };
+  // a value set from code fires no event: watch the property itself
+  const proto = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
+  Object.defineProperty(select, "value", {
+    configurable: true,
+    get: function() { return proto.get.call(select); },
+    set: function(v) { proto.set.call(select, v); render(); }
+  });
+  select.addEventListener("change", render);
+  new MutationObserver(render).observe(select, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["aria-label"] });
+  select._segment = box;
+  select.classList.add("sid-select--segmented");
+  select.tabIndex = -1;
+  select.setAttribute("aria-hidden", "true");
+  select.after(box);
+  render();
 }
 
 function _sidLoadInstUI() {
@@ -1747,6 +1788,7 @@ function _sidDrawADSR() {
   const ctx = c.getContext("2d"), W = c.width, H = c.height;
   ctx.clearRect(0,0,W,H);
   const inst = _sidCurInst();
+  const color = getComputedStyle(c).getPropertyValue("--primary").trim() || "#5ec8ff";
   const x0 = 10, x1 = W - 10, yTop = 10, y0 = H - 18, span = x1 - x0, q = span / 4;
   // grid (4 horizontal levels + 3 segment dividers)
   ctx.strokeStyle = "rgba(120,140,200,0.12)"; ctx.lineWidth = 1;
@@ -1759,10 +1801,10 @@ function _sidDrawADSR() {
   const sx = x0 + 3 * q;
   const rx = x0 + 3 * q + q * (inst.r / 15);
   ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(ax, yTop); ctx.lineTo(dx, susY); ctx.lineTo(sx, susY); ctx.lineTo(rx, y0);
-  ctx.strokeStyle = "#5ec8ff"; ctx.lineWidth = 2; ctx.stroke();
-  ctx.lineTo(x0, y0); ctx.closePath(); ctx.fillStyle = "rgba(94,200,255,0.12)"; ctx.fill();
+  ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
+  ctx.lineTo(x0, y0); ctx.closePath(); ctx.globalAlpha = 0.14; ctx.fillStyle = color; ctx.fill(); ctx.globalAlpha = 1;
   const handles = [{id:"a",x:ax,y:yTop},{id:"d",x:dx,y:susY},{id:"s",x:sx,y:susY},{id:"r",x:rx,y:y0}];
-  ctx.fillStyle = "#5ec8ff";
+  ctx.fillStyle = color;
   handles.forEach(function(p){ ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, 7); ctx.fill(); });
   ctx.fillStyle = "#6a7a9a"; ctx.font = "10px monospace";
   ctx.fillText("A", ax-3, H-4); ctx.fillText("D", dx-3, H-4); ctx.fillText("S", sx-3, H-4); ctx.fillText("R", rx-3, H-4);
@@ -10118,7 +10160,7 @@ function setupSidEditor() {
     // centered, but with left / top: a centering transform would be the panels' containing block
     if (!_editorDialogPositions["sid-editor-dialog"]) {
       _editorDialogPositions["sid-editor-dialog"] = {
-        left: Math.round(Math.max(8, (window.innerWidth - Math.min(1000, window.innerWidth * 0.97)) / 2)),
+        left: Math.round(Math.max(8, (window.innerWidth - Math.min(1180, window.innerWidth * 0.97)) / 2)),
         top: Math.round(Math.max(8, (window.innerHeight - Math.min(1120, window.innerHeight * 0.98)) / 2))
       };
     }
@@ -10181,6 +10223,15 @@ function setupSidEditor() {
     _sidRenderTable();
   });
   onId("sid-inst-name", "input", function(e){ _sidCurInst().name = e.target.value; _sidBuildInstSel(); });
+  [["sid-inst-prev", -1], ["sid-inst-next", 1]].forEach(function(b) {
+    onId(b[0], "click", function() {
+      const sel = document.getElementById("sid-inst-sel"), n = sel.options.length;
+      if (n < 2) return;
+      sel.selectedIndex = (sel.selectedIndex + b[1] + n) % n;
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  });
+  ["sid-play-mode", "sid-chip-count", "sid-video"].forEach(function(id) { _sidMakeSegment(document.getElementById(id)); });
   onId("sid-inst-sel", "change", function(e){ _sidInst = parseInt(e.target.value,10); _sidLoadInstUI(); });
   _sidVkbdInstKnobBind();
   onId("sid-inst-add", "click", function(){ _sidInsts.push(_sidNewInst(t("sidNewInstrumentName") + " " + (_sidInsts.length+1))); _sidInst = _sidInsts.length-1; _sidBuildInstSel(); _sidLoadInstUI(); });
@@ -10197,6 +10248,8 @@ function setupSidEditor() {
         if (w > 0 && h > 0 && (adsrC.width !== w || adsrC.height !== h)) { adsrC.width = w; adsrC.height = h; _sidDrawADSR(); }
       }).observe(adsrC);
     }
+    // the graph is drawn in the theme's colour
+    new MutationObserver(_sidDrawADSR).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     let drag = null;
     const pos = function(e){ const r = adsrC.getBoundingClientRect(); return { x:(e.clientX-r.left)*(adsrC.width/r.width), y:(e.clientY-r.top)*(adsrC.height/r.height) }; };
     const cl = function(v){ return Math.max(0, Math.min(15, Math.round(v))); };
@@ -10773,6 +10826,9 @@ function _sidApplyTranslations() {
   setText('[data-lv-export="rle-asm"]', t("lvRleAsm"));
   setText('[data-lv-export="rle-blocks"]', t("lvRleBlocks"));
   setText(".sid-title", t("sidTitle"));
+  // the "SID" of the title in the accent colour
+  const sidBrand = document.querySelector(".sid-brand");
+  if (sidBrand) sidBrand.innerHTML = sidBrand.innerHTML.replace("SID", "<b>SID</b>");
   setText("#sid-load-bin", t("sidLoadBin"));
   setText("#sid-save-bin", t("sidSaveBin"));
   setText("#sid-import-goat", t("sidImportGoat"));
@@ -10897,11 +10953,8 @@ function _sidApplyTranslations() {
   setAttr("#sid-preview", t("sidPreview"));
   const sidWaveLbl = document.querySelector(".sid-wave-row .sid-lbl");
   if (sidWaveLbl) sidWaveLbl.textContent = t("sidWaveformLabel");
-  const sidPwLbl = document.querySelector(".sid-wave-row .sid-mini-lbl");
-  if (sidPwLbl) sidPwLbl.textContent = t("sidPwLabel");
-  const sidSections = document.querySelectorAll(".sid-section");
-  if (sidSections[0]) sidSections[0].textContent = t("sidAdsrLabel");
-  if (sidSections[1]) sidSections[1].textContent = t("sidFilterLabel");
+  setText("#sid-pw-lbl", t("sidPwLabel"));
+  setText("#sid-adsr-title", t("sidAdsrLabel"));
   const sidAdsrLbls = document.querySelectorAll(".sid-adsr .sid-sl-lbl");
   if (sidAdsrLbls[0]) sidAdsrLbls[0].textContent = t("sidAttack");
   if (sidAdsrLbls[1]) sidAdsrLbls[1].textContent = t("sidDecay");
@@ -10918,6 +10971,12 @@ function _sidApplyTranslations() {
    ['#sid-first-wave option[value="0"]', "sidFirstOff"]].forEach(function(p) { setText(p[0], t(p[1])); });
   try { _sidBuildPresetSelect(); } catch (_) {}
   setText("#sid-filter-title", t("sidFilterLabel"));
+  // the labels stand above their knobs: no colon
+  document.querySelectorAll("#sid-editor-dialog .sid-sl-lbl").forEach(function(el) {
+    el.textContent = el.textContent.replace(/:\s*$/, "");
+  });
+  setAttr("#sid-inst-prev", t("sidInstPrev"));
+  setAttr("#sid-inst-next", t("sidInstNext"));
   [["#sid-ring-wrap", "sidRingTip"], ["#sid-sync-wrap", "sidSyncTip"], ["#sid-off3-wrap", "sidOff3Tip"],
    ["#sid-cut-ping-wrap", "sidCutPingTip"], ["#sid-hr-wrap", "sidHardRestartTip"]].forEach(function(p) {
     document.querySelector(p[0])?.setAttribute("title", t(p[1]));
