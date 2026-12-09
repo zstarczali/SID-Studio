@@ -183,3 +183,6 @@ html:is([data-theme="dark"], [data-theme="oled"], [data-theme="black"]) #sid-edi
 /* the canvas of the light themes is dark: let the panel show through */
 #sid-editor-dialog .sid-adsr-canvas { background: var(--sid-well, color-mix(in srgb, var(--text) 6%, transparent)); }
 #sid-editor-dialog #sid-table-loop { flex: 1; width: auto; min-width: 92px; }
+/* no top highlight and no downward shadow: the round thumb looks centred */
+#sid-editor-dialog :is(.sid-check, .me-check) input[type="checkbox"]:not(:focus-visible) { box-shadow: none; }
+#sid-editor-dialog :is(.sid-check, .me-check) input[type="checkbox"]::after { box-shadow: 0 0 2px rgba(0, 0, 0, 0.3); }
