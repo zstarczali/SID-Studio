@@ -6871,7 +6871,7 @@ function _sidLcdShow(pos, pat, row, frames, playing) {
 function _sidLcdApplyColor() {
   let color = "green";
   try { if (localStorage.getItem("c64va-sid-lcd-color") === "red") color = "red"; } catch (_) {}
-  ["sid-lcd", "sid-song-lcd"].forEach(function(id) { document.getElementById(id)?.classList.toggle("sid-lcd--red", color === "red"); });
+  ["sid-lcd", "sid-song-lcd", "sid-vkbd-lcd"].forEach(function(id) { document.getElementById(id)?.classList.toggle("sid-lcd--red", color === "red"); });
   const sel = document.getElementById("sid-lcd-color");
   if (sel) sel.value = color;
 }

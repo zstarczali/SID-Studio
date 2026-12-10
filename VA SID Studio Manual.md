@@ -418,7 +418,7 @@ Notes on using them:
 
 ### LCD
 
-The display at the right end of the **Play** / **Stop** row shows the song position (**POS**), pattern (**PAT**), row (**ROW**) and playing time (**TIME**), or the edit position when stopped. [Settings](#16-settings) make it, and the song display, green or red. In the light themes both are grey, with black or red digits.
+The display at the right end of the **Play** / **Stop** row shows the song position (**POS**), pattern (**PAT**), row (**ROW**) and playing time (**TIME**), or the edit position when stopped. [Settings](#16-settings) make it, the song display and the instrument display of VA-VK green (yellow-green with dark characters) or red (black with red characters).
 
 ### Channel spectrum
 

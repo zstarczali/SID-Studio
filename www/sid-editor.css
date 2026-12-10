@@ -160,7 +160,6 @@ html:is([data-theme="dark"], [data-theme="oled"], [data-theme="black"]) #sid-edi
 #sid-editor-dialog .ed-file-btn { border-radius: 999px; border: 1px solid var(--panel-border); background: var(--control-bg); }
 #sid-editor-dialog .ed-file-menu { border-radius: 12px; background: var(--control-bg); }
 #sid-editor-dialog .ed-file-menu button { border-radius: 8px; }
-#sid-editor-dialog .sid-lcd { border-radius: 8px; }
 #sid-editor-dialog .sid-inst-row #sid-inst-name { width: 150px; }
 #sid-editor-dialog .sid-inst-row .sid-midi-input { width: 130px; }
 
@@ -191,21 +190,6 @@ html:is([data-theme="light"], [data-theme="starlight"], [data-theme="beige"]) #s
   & .sid-tracker tr.sid-playing td { background: color-mix(in srgb, var(--primary) 22%, transparent); }
   & .sid-tracker .sid-col-sid2 { border-left-color: var(--panel-border); }
   & .sid-tracker td.sid-cell--sel { color: var(--active-fg); }
-}
-
-/* and grey LCDs: dark segments without the glow; the red setting colours the segments */
-html:is([data-theme="light"], [data-theme="starlight"], [data-theme="beige"]) #sid-editor-dialog {
-  & .sid-lcd {
-    --lcd-ink: #1d221f;
-    background: linear-gradient(180deg, #c9cecb 0%, #b7bdb9 100%); color: var(--lcd-ink);
-    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.22), 0 0 0 1px var(--panel-border);
-  }
-  & .sid-lcd--red { --lcd-ink: #8a1008; background: linear-gradient(180deg, #c9cecb 0%, #b7bdb9 100%); }
-  & .sid-lcd .sid-lcd-cell i { color: color-mix(in srgb, var(--lcd-ink) 75%, transparent); }
-  & .sid-lcd .sid-lcd-cell b { color: var(--lcd-ink); text-shadow: none; }
-  & .sid-lcd .sid-song-chip { text-shadow: none; opacity: 0.75; }
-  & .sid-lcd :is(.sid-song-chip:hover, .sid-song-chip--selected, .sid-song-chip--playing) { opacity: 1; }
-  & .sid-lcd .sid-song-chip--playing { background: var(--lcd-ink); color: #fff; }
 }
 
 /* the active window keeps a neutral header: the outline shows it already */

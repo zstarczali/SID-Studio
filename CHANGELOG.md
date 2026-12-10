@@ -5,7 +5,8 @@
 - SID Editor: the **Song** row is one line, however long the song is: an LCD shows the steps around the selected one, and a dial steps through them (drag, mouse wheel or keys). During playback it follows the playing step.
 - SID Editor: the position display stands at the right end of the **Play** / **Stop** row. The **SID 1** and **SID 2** volume knobs and **PAL / NTSC** are in the row above it; with one SID, the second chip's volume and address show too, disabled.
 - SID Editor: the **Record**, **Play**, **Stop**, **Pause** and **Metronome** buttons are square, in VA-VK and the horizontal tracker too.
-- SID Editor: the orange controls are in the **Black** theme only; **Dark** and **OLED** use their own blue. In the **Light**, **Starlight** and **Beige** themes the tracker is light and the LCDs are grey.
+- SID Editor: the orange controls are in the **Black** theme only; **Dark** and **OLED** use their own blue. In the **Light**, **Starlight** and **Beige** themes the tracker is light.
+- SID Editor: the LCDs (the song, the position, the instrument on VA-VK) are dot-matrix displays, the same in every theme: yellow-green with dark characters, or black with red ones.
 - SID Editor: the highlight of the pill-shaped buttons slides to the chosen one.
 - **Import .sid** follows the original more closely: slides (portamento) become `U` / `D` effects, slow arpeggios wave tables, a tune whose note table is off-pitch is retuned, and the rows follow the tune's tempo better.
 
