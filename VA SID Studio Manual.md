@@ -1,6 +1,6 @@
 # VA SID Studio — User Manual
 
-**Version 1.9.0**
+**Version 1.9.1**
 
 VA SID Studio is a Commodore 64 SID music player and tracker for the desktop. It plays `.sid` files, including the whole High Voltage SID Collection, and Amiga and PC tracker modules, including the Modland collection, and lets you write tunes that run on a real C64. It is the SID part of [C64 Visual Assembler](https://www.c64va.pro/) as a standalone app.
 
@@ -466,7 +466,7 @@ A note's end is a note-off in the tracker, and the notes of a repeated pattern a
 
 ![VA-VK, the virtual keyboard](docs/manual-images/va-vk.png)
 
-The **Virtual keyboard** button opens VA-VK, a piano of 2, 3 or 4 octaves that plays the current instrument. Its position, octave and options are remembered.
+The **Virtual keyboard** button opens and closes VA-VK, a piano of 2, 3 or 4 octaves that plays the current instrument. Its position, octave and options are remembered.
 
 | Control | Purpose |
 |---|---|
