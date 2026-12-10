@@ -206,6 +206,7 @@ test("every knob binding registers for MIDI, the virtual keyboard's instrument k
   assert.ok(fn("_sidKnobBind").includes("_sidMidiKnobRegister(knob, set);"));
   assert.ok(fn("_sidVkbdInstKnobBind").includes("_sidMidiKnobRegister(knob,"));
   assert.ok(css.includes(".sid-knob--midi::after") && css.includes("attr(data-midi-cc)"));
+  assert.ok(css.includes("button.sid-knob--midi::before"), "on a button ::after is the tooltip");
   assert.ok(css.includes(".sid-knob--learning"));
   for (const key of ["sidMidiLearn", "sidMidiLearnCancel", "sidMidiLearnHint", "sidMidiLearned", "sidMidiCcName", "sidMidiUnmap", "sidMidiUnmapNone", "sidMidiUnmapAll"]) {
     assert.equal(i18n.split(`"${key}":`).length - 1, 7, key + " in all 7 languages");

@@ -1,11 +1,13 @@
-VA SID STUDIO 1.8.9 - INSTALLATION GUIDE
+VA SID STUDIO 1.9.0 - INSTALLATION GUIDE
 ==================================
 
 This guide covers installation on Windows, Linux and macOS.
 
 Project: https://github.com/zstarczali/va-sid-editor
 
-New in 1.8.9: the SID Editor has a new look: rounded panels, larger
+New in 1.9.0: SID Editor: the song on an LCD with a dial, dot-matrix
+LCDs, a light tracker in the light themes, and a truer .sid import.
+1.8.9: the SID Editor has a new look: rounded panels, larger
 knobs, pill switches and previous / next instrument buttons.
 1.8.8: Christmas theme: a pressed toolbar toggle glows in its
 own colour instead of a white block. 1.8.7: SID Player: a tune picked again starts from its first
