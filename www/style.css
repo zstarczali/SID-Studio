@@ -1028,7 +1028,8 @@ button:focus-visible {
 #sid-play-mode { width: 92px; flex: 0 0 92px; }
 #sid-chip-count { width: 52px; flex: 0 0 52px; min-width: 0; padding-right: 20px; }
 #sid-chip-addr { width: 82px; flex: 0 0 82px; min-width: 0; padding-right: 20px; }
-#sid-chip-addr[hidden] { display: none; }
+#sid-chip-addr:disabled { opacity: 0.4; cursor: default; }
+#sid-song-vol2-group:has(input:disabled) { opacity: 0.4; pointer-events: none; }
 #sid-inst-name { width: 180px; flex: 0 0 auto; }
 .sid-wave-row .sid-mini-lbl { margin-left: 20px; }
 .sid-input.sid-speed { width: 40px; padding: 0 4px; text-align: center; -moz-appearance: textfield; appearance: textfield; }
@@ -1195,17 +1196,34 @@ button:focus-visible {
 .sid-tstep-more label { display: inline-flex; align-items: center; gap: 4px; margin: 0; font-size: 0.7rem; }
 .sid-tstep-more .sid-input { width: 58px; height: 24px; padding: 2px 5px; font-size: 0.72rem; text-align: right; }
 .sid-song-row { border-top: 1px solid var(--panel-border); padding-top: 8px; }
-.sid-song-list { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; flex: 1; min-height: 28px; }
-.sid-song-chip {
-  font-family: "IBM Plex Mono", monospace; font-size: 0.74rem; font-weight: 600;
-  height: 24px; min-height: 0; min-width: 24px; padding: 0 6px; line-height: 1;
-  border: 1px solid var(--panel-border); border-radius: 3px;
-  background: var(--control-bg); color: var(--secondary); cursor: pointer;
-  transition: background 0.12s, color 0.12s, border-color 0.12s;
+/* the song: an LCD window on the steps, and a dial that turns through them */
+.sid-lcd.sid-song-lcd { flex: 0 1 420px; min-width: 0; height: 34px; gap: 12px; }
+.sid-song-list {
+  position: relative; display: flex; align-items: center; flex: 1 1 0; min-width: 0; overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
 }
-.sid-song-chip:hover { background: color-mix(in srgb, var(--secondary) 18%, transparent); color: var(--text); }
-.sid-song-chip--selected { border-color: var(--primary); color: var(--text); background: color-mix(in srgb, var(--primary) 16%, transparent); }
-.sid-song-chip--playing { border-color: var(--primary); background: var(--primary); color: #fff; }
+/* so the first and the last step can stand in the middle too */
+.sid-song-list::before, .sid-song-list::after { content: ""; flex: 0 0 50%; }
+.sid-song-chip {
+  flex: 0 0 34px; box-sizing: border-box; padding: 4px 0; border: 1px solid transparent; border-radius: 3px;
+  font-size: 12px; line-height: 1; text-align: center; opacity: 0.6; cursor: pointer;
+}
+.sid-song-chip:hover { opacity: 1; }
+.sid-song-chip--selected { border-color: currentColor; opacity: 1; text-shadow: 0 0 4px currentColor; }
+.sid-song-chip--playing { background: #8dff6e; color: #071206; opacity: 1; text-shadow: none; }
+.sid-lcd--red .sid-song-chip--playing { background: #ff5a4a; color: #110303; }
+.sid-song-dial { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 50%; cursor: grab; touch-action: none; outline: none; }
+.sid-song-dial:active { cursor: grabbing; }
+.sid-song-dial:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 55%, transparent); }
+.sid-song-dial svg { display: block; width: 100%; height: 100%; }
+/* the knurled edge */
+.sid-song-dial-rim { fill: var(--control-bg); stroke: var(--secondary); stroke-width: 3; stroke-dasharray: 1.4 2.05; opacity: 0.7; }
+.sid-song-dial-cap { fill: color-mix(in srgb, var(--text) 10%, var(--control-bg)); stroke: var(--panel-border); }
+.sid-song-dial:hover .sid-song-dial-cap { stroke: var(--secondary); }
+.sid-song-dial .sid-song-dial-dot { fill: var(--primary); stroke: none; }
+/* the counter: at the right end of the Play / Stop row */
+#sid-lcd { margin-left: auto; }
 .sid-tracker-row { border-top: 1px solid var(--panel-border); padding-top: 8px; }
 .sid-harmony-row { gap: 7px; flex-wrap: wrap; white-space: normal; }
 #sid-chord-root { width: 58px; min-width: 0; padding-right: 20px; }

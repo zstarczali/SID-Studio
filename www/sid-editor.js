@@ -648,26 +648,114 @@ function _sidSetPattern(index, rebuildTracker) {
 // _sidSong is the arrangement: an array of pattern indices, played back in
 // order (and looping). A pattern can appear more than once, so a song can
 // reuse a verse/chorus pattern instead of needing a full copy per repeat.
-function _sidBuildSongList() {
+// The LCD shows the steps around one of them in its middle: the selected step, or with
+// follow = true (the player reached a new step) the playing one.
+var _sidSongView; // no initializer, see _sidSongVol; undefined reads as 0
+function _sidBuildSongList(follow) {
   const wrap = document.getElementById("sid-song-list");
   if (!wrap || !_sidSong) return;
+  const two = function(v) { return String(v).padStart(2, "0"); };
+  const last = Math.max(0, _sidSong.length - 1);
+  _sidSongView = Math.max(0, Math.min(last, follow === true ? _sidSongPlayPos : _sidSongPos));
   wrap.innerHTML = "";
   const playing = !!_sidTimer && !_sidPaused;
   _sidSong.forEach(function(patIdx, pos) {
-    const chip = document.createElement("button");
-    chip.type = "button";
+    const chip = document.createElement("span");
     chip.className = "sid-song-chip" +
       (pos === _sidSongPos ? " sid-song-chip--selected" : "") +
       (playing && pos === _sidSongPlayPos ? " sid-song-chip--playing" : "");
-    chip.textContent = (patIdx < 10 ? "0" : "") + patIdx;
-    chip.setAttribute("aria-label", tf("sidSongSlot", { pos: pos, pat: patIdx }));
-    chip.addEventListener("click", function() {
-      _sidSongPos = pos;
-      _sidSetPattern(patIdx, true);
-      _sidBuildSongList();
-    });
+    chip.textContent = two(patIdx);
+    chip.dataset.pos = pos;
     wrap.appendChild(chip);
   });
+  const set = function(id, text) { const el = document.getElementById(id); if (el) el.textContent = text; };
+  set("sid-song-pos", two(_sidSongView));
+  set("sid-song-len", two(_sidSong.length));
+  const dial = document.getElementById("sid-song-dial");
+  if (dial) {
+    dial.setAttribute("aria-valuemax", last);
+    dial.setAttribute("aria-valuenow", _sidSongView);
+    dial.setAttribute("aria-valuetext", tf("sidSongSlot", { pos: _sidSongView, pat: _sidSong[_sidSongView] }));
+    document.getElementById("sid-song-dial-cap")?.setAttribute("transform", "rotate(" + (_sidSongView * 24 % 360) + " 20 20)");
+  }
+  _sidSongCenter();
+}
+
+function _sidSongCenter() {
+  const wrap = document.getElementById("sid-song-list");
+  const chip = wrap?.children[_sidSongView | 0];
+  if (chip) wrap.scrollLeft = chip.offsetLeft + chip.offsetWidth / 2 - wrap.clientWidth / 2;
+}
+
+function _sidSongSelect(pos) {
+  if (!_sidSong || !_sidSong.length) return;
+  pos = Math.max(0, Math.min(_sidSong.length - 1, pos));
+  if (pos === _sidSongPos && pos === _sidSongView && _sidPat === _sidSong[pos]) return;
+  _sidSongPos = pos;
+  _sidSetPattern(_sidSong[pos], true);
+  _sidBuildSongList();
+  if (!_sidTimer) _sidLcdIdle();
+}
+
+// The song LCD and its dial: drag, wheel or keys step through the song, a click picks a step.
+function _sidSongDialInit() {
+  const lcd = document.getElementById("sid-song-lcd");
+  const list = document.getElementById("sid-song-list");
+  const dial = document.getElementById("sid-song-dial");
+  if (!lcd || !list || !dial) return;
+  const step = function(n) { _sidSongSelect((_sidSongView | 0) + n); };
+
+  list.addEventListener("click", function(e) {
+    const chip = e.target.closest(".sid-song-chip");
+    if (chip) _sidSongSelect(Number(chip.dataset.pos));
+  });
+
+  let wheel = 0;
+  const onWheel = function(e) {
+    if (e.ctrlKey) return;
+    e.preventDefault();
+    const d = (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * (e.deltaMode ? 33 : 1);
+    if (wheel * d < 0) wheel = 0;
+    wheel += d;
+    if (Math.abs(wheel) < 40) return; // a touchpad sends many small deltas
+    step(wheel > 0 ? 1 : -1);
+    wheel = 0;
+  };
+  lcd.addEventListener("wheel", onWheel, { passive: false });
+  dial.addEventListener("wheel", onWheel, { passive: false });
+
+  let drag = null;
+  dial.addEventListener("pointerdown", function(e) {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    dial.focus({ preventScroll: true });
+    dial.setPointerCapture(e.pointerId);
+    drag = { at: e.clientX - e.clientY };
+  });
+  dial.addEventListener("pointermove", function(e) {
+    if (!drag) return;
+    // right or up: forward, a step per 10 px
+    const n = Math.trunc((e.clientX - e.clientY - drag.at) / 10);
+    if (!n) return;
+    drag.at += n * 10;
+    step(n);
+  });
+  const end = function() { drag = null; };
+  dial.addEventListener("pointerup", end);
+  dial.addEventListener("pointercancel", end);
+  dial.addEventListener("lostpointercapture", end);
+
+  dial.addEventListener("keydown", function(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const steps = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 8, PageDown: -8, Home: -255, End: 255 };
+    if (!Object.hasOwn(steps, e.key)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    step(steps[e.key]);
+  });
+
+  // the window opens or changes size: keep the step in the middle
+  new ResizeObserver(_sidSongCenter).observe(list);
 }
 
 // Inserts the pattern currently open in the editor (_sidPat) right after
@@ -1348,6 +1436,7 @@ function _sidMakeParamKnob(input) {
   input.classList.add("sid-range--knob-source");
   input.after(knob);
   const set = function(pct) {
+    if (input.disabled) return;
     const min = Number(input.min) || 0;
     const max = Number(input.max) || 100;
     input.value = String(Math.round(min + Math.max(0, Math.min(100, pct)) * (max - min) / 100));
@@ -2087,7 +2176,7 @@ function _sidBuildTracker() {
   const chips = document.getElementById("sid-chip-count");
   if (chips) chips.value = String(pat.length / 3);
   const addr = document.getElementById("sid-chip-addr");
-  if (addr) { addr.value = String(_sidSid2Addr); addr.hidden = pat.length <= 3; }
+  if (addr) { addr.value = String(_sidSid2Addr); addr.disabled = pat.length <= 3; }
   _sidSongVolSync(pat.length > 3);
   _sidRollSyncHeader();
   let html = "<thead><tr><th></th>";
@@ -3514,12 +3603,15 @@ function _sidSetSongVol(vol) {
   const val = document.getElementById("sid-song-vol-val");
   if (val) val.textContent = String(_sidSongVol);
 }
-// Two SIDs: a volume knob for each chip, labelled by chip.
+// A volume knob for each chip; the second one is disabled while the tune has one SID.
 function _sidSongVolSync(twoSids) {
-  const vol2 = document.getElementById("sid-song-vol2-group");
-  if (vol2) vol2.hidden = !twoSids;
-  const vol1 = document.getElementById("sid-song-vol-lbl");
-  if (vol1) vol1.textContent = t(twoSids ? "sidSongVol1" : "sidSongVol");
+  const vol2 = document.getElementById("sid-song-vol2");
+  if (vol2) vol2.disabled = !twoSids;
+  const knob = document.getElementById("sid-song-vol2-knob");
+  if (knob) {
+    knob.tabIndex = twoSids ? 0 : -1;
+    knob.setAttribute("aria-disabled", String(!twoSids));
+  }
 }
 function _sidSetSongVol2(vol) {
   _sidSongVol2 = Math.max(0, Math.min(15, Number(vol) | 0));
@@ -6779,7 +6871,7 @@ function _sidLcdShow(pos, pat, row, frames, playing) {
 function _sidLcdApplyColor() {
   let color = "green";
   try { if (localStorage.getItem("c64va-sid-lcd-color") === "red") color = "red"; } catch (_) {}
-  document.getElementById("sid-lcd")?.classList.toggle("sid-lcd--red", color === "red");
+  ["sid-lcd", "sid-song-lcd"].forEach(function(id) { document.getElementById(id)?.classList.toggle("sid-lcd--red", color === "red"); });
   const sel = document.getElementById("sid-lcd-color");
   if (sel) sel.value = color;
 }
@@ -6796,7 +6888,7 @@ function _sidWaShowRow(ev) {
     _sidSongPlayPos = ev.opos;
     _sidPlayPat = ev.pat;
     if (_sidPat !== ev.pat) _sidSetPattern(ev.pat, true);
-    if (ev.row === 0) _sidBuildSongList();
+    if (ev.row === 0) _sidBuildSongList(true);
   }
   _sidVkbdTrackRow(ev);
   if ((ev.row % _SID_ROWS_PER_BEAT) === 0) {
@@ -6861,7 +6953,7 @@ async function _sidPlay(resetPosition = true) {
       _sidPlayPat = _sidPat;
     }
     _sidRow = 0;
-    _sidBuildSongList();
+    _sidBuildSongList(playAll);
   }
   _sidPaused = false;
 
@@ -10451,6 +10543,7 @@ function setupSidEditor() {
     });
   }
   onId("sid-pat-add", "click", function(){ _sidPatterns.push(_sidNewPattern()); _sidBuildPatSel(); _sidSetPattern(_sidPatterns.length-1, true); });
+  _sidSongDialInit();
   onId("sid-song-add", "click", _sidSongInsert);
   onId("sid-song-del", "click", _sidSongRemove);
   onId("sid-song-up", "click", function(){ _sidSongMove(-1); });
@@ -11006,6 +11099,9 @@ function _sidApplyTranslations() {
   setText("#sid-master-vol-lbl", t("sidMasterVolume"));
   setText("#sid-vkbd-inst-lbl", t("sidVkbdInstrumentLabel"));
   setText("#sid-lcd-pos-lbl", t("sidLcdPos"));
+  setText("#sid-song-pos-lbl", t("sidLcdPos"));
+  setText("#sid-song-len-lbl", t("sidSongLen"));
+  setAttr("#sid-song-dial", t("sidSongDial"));
   setText("#sid-lcd-pat-lbl", t("sidLcdPat"));
   setText("#sid-lcd-row-lbl", t("sidLcdRow"));
   setText("#sid-lcd-time-lbl", t("sidLcdTime"));
@@ -11102,7 +11198,8 @@ function _sidApplyTranslations() {
   setAttr("#sid-inst-add", t("sidAddInstrument"));
   setAttr("#sid-inst-del", t("sidDeleteInstrument"));
   setText("#sid-inst-unused", t("sidRemoveUnused"));
-  setText("#sid-song-vol-lbl", t(document.getElementById("sid-song-vol2-group")?.hidden === false ? "sidSongVol1" : "sidSongVol"));
+  setText("#sid-song-vol-lbl", t("sidSongVol"));
+  setText("#sid-song-vol1-lbl", t("sidSongVol1"));
   setText("#sid-song-vol2-lbl", t("sidSongVol2"));
   setAttr("#sid-song-vol2", t("sidSongVol2Tip"));
   setAttr("#sid-song-vol2-knob", t("sidSongVol2Tip"));

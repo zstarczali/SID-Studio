@@ -1,6 +1,6 @@
 # VA SID Studio — User Manual
 
-**Version 1.8.9**
+**Version 1.9.0**
 
 VA SID Studio is a Commodore 64 SID music player and tracker for the desktop. It plays `.sid` files, including the whole High Voltage SID Collection, and Amiga and PC tracker modules, including the Modland collection, and lets you write tunes that run on a real C64. It is the SID part of [C64 Visual Assembler](https://www.c64va.pro/) as a standalone app.
 
@@ -354,7 +354,7 @@ Pasting starts at the cursor and stops at the edges of the pattern; it does not 
 | **Undo**, **Redo** | Or Ctrl+Z and Ctrl+Y. They step through the changes of the notes, instruments, song and tempo and the loading of a tune, up to 100 steps. A knob's drag or a whole recording is one step, and the view jumps to the instrument and pattern that changed. Text fields keep their own Ctrl+Z. |
 | **Frames/row**, **−**, **+** | 1–255, so a higher number is slower. |
 | **PAL / NTSC** | The machine the tune is for. NTSC runs 60 frames a second on the NTSC clock: the preview, the BPM, the exported player's note table and the `.sid` header follow it. |
-| **Vol** (**SID 1**, **SID 2**) | The tune's volume, 0–15: the SID's master volume, for all three voices together. A two-SID tune has a knob for each chip. |
+| **Vol** (**SID 1**, **SID 2**) | The tune's volume, 0–15: the SID's master volume, for all three voices together. Each chip has its own knob; **SID 2** is disabled while the tune has one SID. |
 | **BPM** | Shows the resulting tempo, with 4 rows per beat: 6 frames/row = 125 BPM on PAL, 150 on NTSC. |
 | **Oct**, **−**, **+** | Octave for note entry. |
 | **Preview row** | Plays the selected row on all voices. |
@@ -380,7 +380,8 @@ Choose a **Root**, a **Chord** type and an **Oct**ave, with 16 chord types from 
 
 | Control | Purpose |
 |---|---|
-| A step in the **Song** row | Selects the step and opens its pattern. The playing step is highlighted. |
+| The **Song** display | Shows the pattern numbers of the steps around the selected one, with its position (**POS**) and the number of steps (**LEN**). Click a step to select it and open its pattern. During playback the display follows the playing step, which is highlighted. |
+| The dial beside it | Steps through the song: drag it right or up for later steps, left or down for earlier ones, or use the mouse wheel (over the display too). With the keyboard: the arrow keys, **PgUp** / **PgDn** (8 steps), **Home** and **End**. |
 | **+** | Inserts the open pattern after the selected step. |
 | **−** | Removes the selected step. At least one step remains. |
 | **‹ ›** | Move the selected step earlier or later. |
@@ -417,7 +418,7 @@ Notes on using them:
 
 ### LCD
 
-The display in the tracker toolbar shows the song position (**POS**), pattern (**PAT**), row (**ROW**) and playing time (**TIME**), or the edit position when stopped. [Settings](#16-settings) make it green or red.
+The display at the right end of the **Play** / **Stop** row shows the song position (**POS**), pattern (**PAT**), row (**ROW**) and playing time (**TIME**), or the edit position when stopped. [Settings](#16-settings) make it, and the song display, green or red. In the light themes both are grey, with black or red digits.
 
 ### Channel spectrum
 
@@ -502,7 +503,7 @@ MIDI depends on the web view of your system. Where it is not available, the app 
 
 ![The tracker with two SIDs](docs/manual-images/two-sids.png)
 
-**SID: 2** in the tracker toolbar makes the tune six voices, headed **S1 V1** to **S2 V3**. The list next to it sets the second chip's address: `$D420`–`$D7E0` or `$DE00`–`$DFE0`, in steps of `$20`.
+**SID: 2** in the tracker toolbar makes the tune six voices, headed **S1 V1** to **S2 V3**. The list next to it, disabled with one SID, sets the second chip's address: `$D420`–`$D7E0` or `$DE00`–`$DFE0`, in steps of `$20`.
 
 - Each SID has its own filter and volume, and a voice controls those of its own chip only.
 - The chips play in stereo: SID 1 left, SID 2 right. Note previews play on the first SID.

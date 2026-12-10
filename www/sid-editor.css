@@ -1,6 +1,13 @@
 /* The SID Editor's look: rounded panels, knobs with the label above and the value below,
    pill-shaped switches and segments. Loaded after style.css.
-   The neutral dark themes get the charcoal + orange palette; the others keep their own colours. */
+   The neutral dark themes get the charcoal palette, Black with orange controls; the others keep their own colours. */
+html[data-theme="black"] #sid-editor-dialog {
+  --primary: #e8964a;
+  --primary-deep: #d07f35;
+  --active-bg: #e8964a;
+  --active-fg: #ffffff;
+  --accent: #e8964a;
+}
 html:is([data-theme="dark"], [data-theme="oled"], [data-theme="black"]) #sid-editor-dialog {
   --bg: #0b0b0b;
   --panel: #0b0b0b;
@@ -8,14 +15,9 @@ html:is([data-theme="dark"], [data-theme="oled"], [data-theme="black"]) #sid-edi
   --panel-border: #262626;
   --text: #f2f2f2;
   --muted: #8a8a8a;
-  --primary: #e8964a;
-  --primary-deep: #d07f35;
   --secondary: #9a9a9a;
   --control-bg: #1b1b1b;
-  --active-bg: #e8964a;
-  --active-fg: #ffffff;
   --input-bg: #1b1b1b;
-  --accent: #e8964a;
   --sid-panel-bg: #131313;
   --sid-well: #0d0d0d;
   --sid-seg-on: #383838;
@@ -151,12 +153,13 @@ html:is([data-theme="dark"], [data-theme="oled"], [data-theme="black"]) #sid-edi
 #sid-editor-dialog .sid-tstep .sid-input, #sid-editor-dialog .sid-speed { padding-left: 4px; }
 #sid-editor-dialog .ce-tool-btn { border-radius: 999px; width: 30px; height: 30px; }
 #sid-editor-dialog .sid-roll .ce-tool-btn { width: 26px; height: 26px; }
+/* the transport is square: the tracker, VA-VK and the horizontal tracker */
+#sid-editor-dialog :is(#sid-record, #sid-play, #sid-stop, #sid-pause, #sid-metronome, .sid-vkbd-tbtn, #sid-roll-play, #sid-roll-stop, #sid-roll-metronome) { border-radius: 3px; }
 #sid-editor-dialog .sid-mini-btn { border-radius: 999px; border: 1px solid var(--panel-border); background: var(--control-bg); min-width: 28px; padding: 0 9px; }
 #sid-editor-dialog .sid-mini-btn:hover { background: color-mix(in srgb, var(--secondary) 24%, var(--control-bg)); }
 #sid-editor-dialog .ed-file-btn { border-radius: 999px; border: 1px solid var(--panel-border); background: var(--control-bg); }
 #sid-editor-dialog .ed-file-menu { border-radius: 12px; background: var(--control-bg); }
 #sid-editor-dialog .ed-file-menu button { border-radius: 8px; }
-#sid-editor-dialog .sid-song-chip { border-radius: 999px; min-width: 32px; }
 #sid-editor-dialog .sid-lcd { border-radius: 8px; }
 #sid-editor-dialog .sid-inst-row #sid-inst-name { width: 150px; }
 #sid-editor-dialog .sid-inst-row .sid-midi-input { width: 130px; }
@@ -170,10 +173,39 @@ html:is([data-theme="dark"], [data-theme="oled"], [data-theme="black"]) #sid-edi
   & .sid-tracker .sid-rownum { color: #666; }
   & .sid-tracker tr.sid-beat td { background: rgba(255, 255, 255, 0.04); }
   & .sid-tracker tr.sid-beat .sid-rownum { color: #a8a8a8; }
-  & .sid-tracker tr.sid-playing td { background: rgba(232, 150, 74, 0.2); }
+  & .sid-tracker tr.sid-playing td { background: color-mix(in srgb, var(--primary) 20%, transparent); }
   & .sid-tracker .sid-col-sid2 { border-left-color: #3a3a3a; }
   & .sid-tracker td.sid-cell--sel { color: #14100b; }
-  & .sid-song-chip--playing { color: #14100b; }
+}
+
+/* the light themes: a light tracker grid */
+html:is([data-theme="light"], [data-theme="starlight"], [data-theme="beige"]) #sid-editor-dialog {
+  /* opaque: the header row stays in place over the scrolled notes */
+  --sid-grid: color-mix(in srgb, #fff 65%, var(--bg));
+  & .sid-tracker-wrap { background: var(--sid-grid); color-scheme: light; }
+  & .sid-tracker th { background: color-mix(in srgb, var(--text) 8%, var(--sid-grid)); color: var(--text); border-bottom-color: var(--panel-border); }
+  & .sid-tracker td { color: var(--text); }
+  & .sid-tracker .sid-rownum { color: var(--muted); }
+  & .sid-tracker tr.sid-beat td { background: color-mix(in srgb, var(--text) 5%, transparent); }
+  & .sid-tracker tr.sid-beat .sid-rownum { color: var(--text); }
+  & .sid-tracker tr.sid-playing td { background: color-mix(in srgb, var(--primary) 22%, transparent); }
+  & .sid-tracker .sid-col-sid2 { border-left-color: var(--panel-border); }
+  & .sid-tracker td.sid-cell--sel { color: var(--active-fg); }
+}
+
+/* and grey LCDs: dark segments without the glow; the red setting colours the segments */
+html:is([data-theme="light"], [data-theme="starlight"], [data-theme="beige"]) #sid-editor-dialog {
+  & .sid-lcd {
+    --lcd-ink: #1d221f;
+    background: linear-gradient(180deg, #c9cecb 0%, #b7bdb9 100%); color: var(--lcd-ink);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.22), 0 0 0 1px var(--panel-border);
+  }
+  & .sid-lcd--red { --lcd-ink: #8a1008; background: linear-gradient(180deg, #c9cecb 0%, #b7bdb9 100%); }
+  & .sid-lcd .sid-lcd-cell i { color: color-mix(in srgb, var(--lcd-ink) 75%, transparent); }
+  & .sid-lcd .sid-lcd-cell b { color: var(--lcd-ink); text-shadow: none; }
+  & .sid-lcd .sid-song-chip { text-shadow: none; opacity: 0.75; }
+  & .sid-lcd :is(.sid-song-chip:hover, .sid-song-chip--selected, .sid-song-chip--playing) { opacity: 1; }
+  & .sid-lcd .sid-song-chip--playing { background: var(--lcd-ink); color: #fff; }
 }
 
 /* the active window keeps a neutral header: the outline shows it already */
@@ -203,5 +235,5 @@ html:is([data-theme="dark"], [data-theme="oled"], [data-theme="black"]) #sid-edi
 /* themes with a light primary colour: dark marks on it, white is hard to see */
 html:is([data-theme="retro8"], [data-theme="commodore77"], [data-theme="c64"], [data-theme="phosphor"], [data-theme="beige"]) #sid-editor-dialog {
   & :is(.sid-check, .me-check) input[type="checkbox"]:checked::after { background: var(--active-fg); }
-  & .sid-song-chip--playing, & .sid-tracker td.sid-cell--sel, & .sid-tracker td.sid-cell--sel * { color: var(--active-fg); }
+  & .sid-tracker td.sid-cell--sel, & .sid-tracker td.sid-cell--sel * { color: var(--active-fg); }
 }
