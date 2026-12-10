@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.1 - 2026-12-10
+
+- SID Editor: the toolbar button of an open window (**Horizontal tracker**, **Channel spectrum**, **Channel curves**, **Virtual keyboard**, **Detach tracker**) is highlighted in the theme's colour.
+- SID Editor: the **Virtual keyboard** button also closes the keyboard; it could only open it.
+
 ## 1.9.0 - 2026-12-10
 
 - SID Editor: the **Song** row is one line, however long the song is: an LCD shows the steps around the selected one, and a dial steps through them (drag, mouse wheel or keys). During playback it follows the playing step.
