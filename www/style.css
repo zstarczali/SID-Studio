@@ -1592,7 +1592,9 @@ button:focus-visible {
 .websid-play-knob:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 55%, transparent); }
 /* a knob a MIDI controller drives: its CC number as a badge; MIDI Learn waiting: a pulsing ring */
 .sid-knob--midi, .sid-knob--learning { position: relative; }
-.sid-knob--midi::after {
+/* on a button ::after is the tooltip, so its badge is ::before */
+:not(button).sid-knob--midi::after,
+button.sid-knob--midi::before {
   content: attr(data-midi-cc);
   position: absolute; right: -6px; bottom: -4px;
   min-width: 12px; padding: 0 2px; border-radius: 6px;
@@ -2311,7 +2313,8 @@ html[data-theme="retro8"] select,
 html[data-theme="retro8"] textarea {
   font-family: var(--retro8-font);
 }
-html[data-theme="retro8"] :is(button, input, select, textarea, dialog, details, summary, pre, .panel, .secondary, .primary, .ed-file-menu):not([class*="knob"]):not(.theme-option-dot) {
+html[data-theme="retro8"] :is(button, input, select, textarea, dialog, details, summary, pre, .panel, .secondary, .primary, .ed-file-menu):not([class*="knob"]):not(.theme-option-dot),
+html[data-theme="retro8"] button:is(.sid-knob--midi, .sid-knob--learning) {
   border-radius: 0 !important;
 }
 /* rainbow stripe on top, CRT scanlines + vignette over the window (click-through) */

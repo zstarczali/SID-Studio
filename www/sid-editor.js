@@ -86,7 +86,7 @@ function setupDraggableEditorDialogs() {
       });
     });
     header.addEventListener("pointerdown", function(e) {
-      if (e.target.closest("button, input, select, textarea, label, .ed-file-menu")) return;
+      if (e.target.closest("button, input, select, textarea, label, [role=slider], .ed-file-menu")) return;
       const rect = dialog.getBoundingClientRect();
       dialog.style.position = "fixed";
       dialog.style.margin = "0";
@@ -1101,7 +1101,7 @@ function _sidSetupTrackerFloat() {
   if (!float || !hdr) return;
   let drag = null;
   hdr.addEventListener("pointerdown", function(e) {
-    if (e.target.closest("button")) return;
+    if (e.target.closest("button, [role=slider]")) return;
     const rect = float.getBoundingClientRect();
     drag = { dx: e.clientX - rect.left, dy: e.clientY - rect.top };
     try { hdr.setPointerCapture(e.pointerId); } catch (_) {}
@@ -1369,22 +1369,42 @@ function _sidMakeSegment(select) {
   const box = document.createElement("div");
   box.className = "sid-seg sid-seg--select";
   box.setAttribute("role", "group");
+  // the highlight: it slides to the chosen button (sid-editor.css)
+  const thumb = document.createElement("span");
+  thumb.className = "sid-seg-thumb";
+  let buttons = [];
+  const place = function(animate) {
+    const b = buttons[select.selectedIndex];
+    if (!animate) thumb.style.transition = "none";
+    thumb.style.left = (b ? b.offsetLeft : 0) + "px";
+    thumb.style.width = (b ? b.offsetWidth : 0) + "px";
+    if (!animate) { void thumb.offsetWidth; thumb.style.transition = ""; }
+  };
+  // the window opens, or the language or the font changes: follow the buttons at once
+  const sizes = new ResizeObserver(function() { place(false); });
   const render = function() {
     box.setAttribute("aria-label", select.getAttribute("aria-label") || "");
-    box.replaceChildren(...[...select.options].map(function(o) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.textContent = o.textContent;
-      b.setAttribute("aria-pressed", String(o.selected));
-      b.addEventListener("click", function() {
-        if (select.value === o.value) return;
-        select.value = o.value;
-        select.dispatchEvent(new Event("change", { bubbles: true }));
-        const again = box.children[select.selectedIndex];
-        if (again) again.focus();
+    const options = [...select.options];
+    if (buttons.length !== options.length) {
+      sizes.disconnect();
+      buttons = options.map(function(_, i) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.addEventListener("click", function() {
+          if (select.selectedIndex === i) return;
+          select.value = select.options[i].value;
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+        sizes.observe(b);
+        return b;
       });
-      return b;
-    }));
+      box.replaceChildren(thumb, ...buttons);
+    }
+    options.forEach(function(o, i) {
+      if (buttons[i].textContent !== o.textContent) buttons[i].textContent = o.textContent;
+      buttons[i].setAttribute("aria-pressed", String(o.selected));
+    });
+    place(true);
   };
   // a value set from code fires no event: watch the property itself
   const proto = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
@@ -2841,7 +2861,7 @@ function _sidSetupRoll() {
   // drag the window by its header; save the size after a CSS resize
   let move = null, sizeAtDown = null;
   hdr.addEventListener("pointerdown", function(e) {
-    if (e.target.closest("button")) return;
+    if (e.target.closest("button, [role=slider]")) return;
     const rect = roll.getBoundingClientRect();
     move = { dx: e.clientX - rect.left, dy: e.clientY - rect.top };
     try { hdr.setPointerCapture(e.pointerId); } catch (_) {}
@@ -6063,7 +6083,7 @@ function _sidSetupAna() {
   document.getElementById("sid-ana-close")?.addEventListener("click", function() { _sidAnaShow(false); });
   let move = null, sizeAtDown = null;
   hdr.addEventListener("pointerdown", function(e) {
-    if (e.target.closest("button")) return;
+    if (e.target.closest("button, [role=slider]")) return;
     const rect = box.getBoundingClientRect();
     move = { dx: e.clientX - rect.left, dy: e.clientY - rect.top };
     try { hdr.setPointerCapture(e.pointerId); } catch (_) {}
@@ -7808,7 +7828,20 @@ function _sidDumpImport(regs, meta) {
   const R = function(f, i) { return regs[f * FB + i]; };
   const ft = _sidFreqTables();
   // the editor's note table is PAL; NTSC tunes run on a faster clock
-  const clockScale = (meta.frameRate || 50) > 55 ? 1022727 / 985248 : 1;
+  let clockScale = (meta.frameRate || 50) > 55 ? 1022727 / 985248 : 1;
+  // a tune with a note table of its own can lie up to half a semitone off the editor's: its notes would
+  // fall between two semitones, rounded now up, now down. Its usual distance from the semitones is its tuning
+  {
+    let x = 0, y = 0, n = 0;
+    for (let f = 0; f < frames; f++) for (let at = 0; at < FB; at += 26) for (let v = 0; v < 3; v++) {
+      const b = at + v * 7, c = R(f, b + 4), freq = R(f, b) | (R(f, b + 1) << 8);
+      if (!(c & 1) || (c & 0x88) || !(c & 0x70) || freq < 0x180) continue;
+      const a = 2 * Math.PI * 12 * Math.log2(freq * clockScale / ft.f[0]);
+      x += Math.cos(a); y += Math.sin(a); n++;
+    }
+    const off = Math.atan2(y, x) / (2 * Math.PI);
+    if (n >= 16 && Math.hypot(x, y) > 0.6 * n && Math.abs(off) > 0.15) clockScale *= Math.pow(2, -off / 12);
+  }
   const noteOf = function(freq) {
     if (!freq) return null;
     const n = Math.round(12 * Math.log2(freq * clockScale / ft.f[0]));
@@ -7854,10 +7887,29 @@ function _sidDumpImport(regs, meta) {
       if (solo && filt >= 2 && other >= 2) vc.detail.add(f);
     });
   });
-  // legato: under a held gate the pitch moves to a new semitone and stays there
+  // legato: under a held gate the pitch moves to a new semitone and stays there. A pitch that slides
+  // there (portamento) is no new note: its frames become U / D effects, see "slides" below
   const LEGATO_HOLD = 5;
   voices.forEach(function(vc) {
     const b = vc.b, extra = [];
+    const freqAt = function(g) { return R(g, b) | (R(g, b + 1) << 8); };
+    vc.slides = [];
+    vc.loose = new Set();
+    // the slide that reaches its new semitone at frame s0: { from, to } or null
+    const slideTo = function(f, s0, next) {
+      const dir = Math.sign(freqAt(s0) - freqAt(s0 - 1));
+      if (!dir) return null;
+      const step = function(g) { return Math.sign(freqAt(g) - freqAt(g - 1)) * dir; };
+      let from = s0, to = s0, moves = 0;
+      // the player may skip a frame now and then: two frames without a move end the slide
+      for (let g = s0, still = 0; g > f && still < 2 && step(g) >= 0; g--) {
+        if (step(g)) { from = g; moves++; still = 0; } else still++;
+      }
+      for (let g = s0 + 1, still = 0; g < next && still < 2 && step(g) >= 0; g++) {
+        if (step(g)) { to = g; moves++; still = 0; } else still++;
+      }
+      return moves >= 3 ? { from: from, to: to } : null;
+    };
     const pitchAt = function(g) {
       const c = R(g, b + 4);
       return c & 1 ? noteOf(R(g, b) | (R(g, b + 1) << 8)) * 256 + (c & 0xF0) : null;
@@ -7866,6 +7918,7 @@ function _sidDumpImport(regs, meta) {
       const next = k + 1 < vc.ons.length ? vc.ons[k + 1] : frames;
       if (vc.detail.has(f)) return;
       let held = null;
+      const moves = [], pitches = [];
       for (let g = f; g + LEGATO_HOLD <= next; g++) {
         const p = pitchAt(g);
         if (p == null) break;
@@ -7876,28 +7929,46 @@ function _sidDumpImport(regs, meta) {
           // skip back to where this pitch started
           let s0 = g;
           while (s0 - 1 > f && pitchAt(s0 - 1) === p) s0--;
-          if (!extra.length || s0 - extra[extra.length - 1] > 2) extra.push(s0);
+          const slide = slideTo(f, s0, next);
+          // U / D move at most 255 a row: a faster slide is a legato note, off the row grid
+          let fast = false;
+          if (slide) for (let h = slide.from; h <= slide.to; h++) if (Math.abs(freqAt(h) - freqAt(Math.max(slide.from - 1, h - 6))) > 255) fast = true;
+          if (slide && !fast) vc.slides.push(slide);
+          else if (slide) { if (!extra.length || s0 - extra[extra.length - 1] > 2) { extra.push(s0); vc.loose.add(s0); } }
+          else if (!moves.length || s0 - moves[moves.length - 1] > 2) { moves.push(s0); pitches.push(p); }
         }
+        if (held === null) pitches.push(p);
         held = p;
         g += LEGATO_HOLD - 1;
       }
+      // a slow arpeggio: a few pitches round and round, a few frames each. That is a wave table, no notes
+      const even = moves.length >= 4 && moves[1] - moves[0] <= 8 &&
+        moves.every(function(m, i){ return !i || m - moves[i - 1] === moves[1] - moves[0]; });
+      const arp = even && [2, 3, 4].some(function(n) {
+        return pitches.length > n && pitches.every(function(p, i){ return i < n || p === pitches[i - n]; });
+      });
+      if (!arp) moves.forEach(function(m){ extra.push(m); });
     });
     if (extra.length) {
       vc.leg = new Set(extra);
+      extra.sort(function(a, c){ return a - c; });
       vc.ons = vc.ons.concat(extra).sort(function(a, c){ return a - c; });
     }
   });
   const allOns = [].concat.apply([], voices.map(function(vc){ return vc.ons; })).sort(function(a, b){ return a - b; });
   if (!allOns.length) return null;
-  // note ons a frame apart on different voices share a row
-  const times = allOns.filter(function(f, i){ return !i || f - allOns[i - 1] > 1; });
+  // the note ons with every voice moved by its own shift; those a frame apart share a row
+  const timesOf = function(shifts) {
+    const all = [].concat.apply([], voices.map(function(vc, v){ return vc.ons.filter(function(f){ return !vc.loose.has(f); }).map(function(f){ return Math.max(0, f + shifts[v]); }); }));
+    all.sort(function(a, b){ return a - b; });
+    return all.filter(function(f, i){ return !i || f - all[i - 1] > 1; });
+  };
 
   // ── row timing: rows of L or L+1 frames start exactly on the note ons (funktempo,
   // swing and tempo changes included); L = the longest that fits ≥ 97 % of the gaps ──
-  const gaps = [];
-  for (let i = 1; i < times.length; i++) gaps.push(times[i] - times[i - 1]);
+  const gapsOf = function(ts) { return ts.slice(1).map(function(f, i){ return f - ts[i]; }); };
   const splits = function(g, L) { return Math.ceil(g / (L + 1)) <= Math.floor(g / L); };
-  const pickL = function(minRatio) {
+  const pickL = function(gaps, minRatio) {
     for (let L = 64; L >= 2; L--) {
       let ok = 0;
       gaps.forEach(function(g){ if (splits(g, L)) ok++; });
@@ -7905,7 +7976,19 @@ function _sidDumpImport(regs, meta) {
     }
     return 0;
   };
-  const speed = gaps.length ? (pickL(0.97) || pickL(0.9) || pickL(0.75) || 1) : 6;
+  const speedOf = function(gaps) { return gaps.length ? (pickL(gaps, 0.97) || pickL(gaps, 0.9) || pickL(gaps, 0.75) || 1) : 6; };
+  // a player can start the notes of one voice a frame earlier or later than the others': moved back, longer rows fit
+  let shifts = voices.map(function(){ return 0; });
+  let times = timesOf(shifts), speed = speedOf(gapsOf(times));
+  voices.forEach(function(_, v) {
+    [-1, 1].forEach(function(d) {
+      const tryShifts = shifts.slice();
+      tryShifts[v] = d;
+      const ts = timesOf(tryShifts), sp = speedOf(gapsOf(ts));
+      if (sp >= 2 * speed) { shifts = tryShifts; times = ts; speed = sp; }
+    });
+  });
+  const gaps = gapsOf(times);
   // the player starts its first row on the first frame: silence before the first note is whole rows
   // (what is left of it, less than a row, is dropped)
   const rowStart = [];
@@ -7915,13 +7998,15 @@ function _sidDumpImport(regs, meta) {
     const at = rowStart[rowStart.length - 1];
     for (let i = 1; i <= k; i++) rowStart.push(at + Math.round(i * g / k));
   };
+  // a steady tempo: the gaps are whole rows of `speed` frames. Otherwise the rows alternate, L and L+1
+  const rowMean = gaps.filter(function(g){ return g % speed === 0; }).length >= 0.8 * gaps.length ? speed : speed + 0.5;
   // a note on too close to the previous row joins it; the next gap counts from that row
   let carry = 0;
   gaps.forEach(function(g0) {
     const g = g0 + carry;
     carry = 0;
     const lo = Math.ceil(g / (speed + 1)), hi = Math.floor(g / speed);
-    if (lo <= hi) pushRows(g, Math.max(lo, Math.min(hi, Math.round(g / (speed + 0.5)))));
+    if (lo <= hi) pushRows(g, Math.max(lo, Math.min(hi, Math.round(g / rowMean))));
     else if (g <= speed / 3) { skip("timing (rounded)"); carry = g; }
     else pushRows(g, Math.max(1, Math.round(g / speed)));
   });
@@ -8019,6 +8104,9 @@ function _sidDumpImport(regs, meta) {
       for (let i = 1; i < len; i++) { if (!(R(f + i, b + 4) & 0xF0)) { len = i; break; } }
       let off = -1;
       for (let g = f + 1; g < next; g++) { if (!(R(g, b + 4) & 1)) { off = g; break; } }
+      // a slide away from the note: its frames say nothing about the note's own pitch
+      const slide = vc.slides.find(function(x){ return x.from > f && x.from < next; });
+      const own = slide ? slide.from - f : Infinity;
       const row = rowOf(f);
       if (row >= totalRows) return;
       if (cols[v][row].note != null) { skip("notes on the same row"); return; }
@@ -8028,7 +8116,7 @@ function _sidDumpImport(regs, meta) {
       for (let i = 0; i < len; i++) { const w = R(f + i, b + 4) & 0xFE; if (!(w & 0x08) && (w & 0xF0)) waves.push(w); }
       const w = mode(waves) || (R(f, b + 4) & 0xF6);
       const pitches = [];
-      for (let i = 0; i < len; i++) { if ((R(f + i, b + 4) & 0xF0) === (w & 0xF0)) pitches.push(noteOf(freqAt(f + i))); }
+      for (let i = 0; i < Math.min(len, own); i++) { if ((R(f + i, b + 4) & 0xF0) === (w & 0xF0)) pitches.push(noteOf(freqAt(f + i))); }
       const base = mode(pitches.length ? pitches : [noteOf(freqAt(f))]);
       if (base == null) return;
 
@@ -8062,7 +8150,7 @@ function _sidDumpImport(regs, meta) {
       for (let i = 0; i < len; i++) {
         const sw = R(f + i, b + 4) & 0xFE;
         const silent = (sw & 0x08) || !(sw & 0xF0);
-        raw.push({ w: silent ? (sw & 0xF0) | 0x08 : sw, n: silent ? null : noteOf(freqAt(f + i)) });
+        raw.push({ w: silent ? (sw & 0xF0) | 0x08 : sw, n: silent ? null : i >= own ? base : noteOf(freqAt(f + i)) });
       }
       // vibrato: a regular wobble of the main-wave pitch around the note → instrument
       // vibrato (the player's triangle LFO: half period = speed frames, depth*speed/64
@@ -8072,7 +8160,7 @@ function _sidDumpImport(regs, meta) {
         const dev = [];
         for (let i = 0; i < len; i++) {
           const fr = freqAt(f + i), sw = raw[i].w;
-          dev.push(fr && (sw & 0xF0) === (w & 0xF0) && !(sw & 0x08) ? 12 * Math.log2(fr * clockScale / ft.f[0]) - base : null);
+          dev.push(fr && i < own && (sw & 0xF0) === (w & 0xF0) && !(sw & 0x08) ? 12 * Math.log2(fr * clockScale / ft.f[0]) - base : null);
         }
         let start = 0;
         while (start < len && dev[start] == null) start++;
@@ -8088,7 +8176,10 @@ function _sidDumpImport(regs, meta) {
           dir = nd;
         }
         const wob = dev.slice(d0 + 1).filter(function(x){ return x != null; });
-        if (ext.length >= 4 && wob.length && wob.every(function(x){ return Math.abs(x) < 0.6; })) {
+        // a wider wobble counts when it glides: a trill or an arpeggio jumps by whole semitones
+        const most = wob.reduce(function(x, y){ return Math.max(x, Math.abs(y)); }, 0);
+        const glides = dev.every(function(x, i){ return i <= d0 || x == null || dev[i - 1] == null || Math.abs(x - dev[i - 1]) < 0.6; });
+        if (ext.length >= 4 && wob.length && (most < 0.6 || (most < 1.6 && glides))) {
           const gaps = [];
           for (let k = 1; k < ext.length; k++) gaps.push(ext[k].i - ext[k - 1].i);
           const half = gaps.reduce(function(x, y){ return x + y; }, 0) / gaps.length;
@@ -8108,11 +8199,16 @@ function _sidDumpImport(regs, meta) {
       // gate: released on a later row → note cut there; a few frames before the
       // next note → gate timer (hard restart if ADSR is zeroed); within the first
       // frames of a note → the envelope decays at the release rate instead
+      let lateCut = -1;
       if (off >= 0) {
         const cr = rowOf(off), gap = next - off;
         // a release between two rows, less than a row before the next note: the gate timer is exact
         const timer = next < frames && gap < speed && gap <= 15;
-        if (cr > row && (next >= frames || cr < rowOf(next)) && (!timer || rowStart[cr] === off)) {
+        // a note with a wave table anyway, released in its first row, between two rows: a table step
+        // is exact, a note cut is not
+        const early = raw.some(function(x){ return x.w !== w || x.n !== base; }) && off - f < speed && off - f < Math.min(raw.length, _SID_DUMP_TABLE_STEPS) && rowStart[cr] !== off;
+        if (early && cr > row && (next >= frames || cr < rowOf(next)) && !timer) lateCut = cr;
+        if (cr > row && !early && (next >= frames || cr < rowOf(next)) && (!timer || rowStart[cr] === off)) {
           if (cr < totalRows && cols[v][cr].note == null && !cols[v][cr].fx) cols[v][cr] = { note: null, inst: 0, fx: "C", fxval: 0 };
         } else if (timer) {
           ins.gateTimer = gap;
@@ -8132,7 +8228,8 @@ function _sidDumpImport(regs, meta) {
       }
 
       // the filter keeps moving after the waveform went silent (a drum's hard restart): the whole note counts
-      const moveEnd = Math.min(next, f + _SID_DUMP_WINDOW, frames);
+      // (a slow sweep turns back only seconds into a long note)
+      const moveEnd = Math.min(next, f + 4 * _SID_DUMP_WINDOW, frames);
       // units per frame, also when the player writes only every few frames; a wrap-around is no speed
       const movement = function(valueAt, from, until) {
         const steps = [];
@@ -8152,40 +8249,74 @@ function _sidDumpImport(regs, meta) {
         const p = pwAt(g);
         lo = Math.min(lo, p); hi = Math.max(hi, p);
       }
+      // a sweep can start outside the range it then bounces in: the range counts from the first turn on
+      {
+        let dir = 0, turns = 0, tlo = Infinity, thi = -Infinity;
+        for (let g = pf + 1; g < moveEnd && (R(g, b + 4) & 0xF0); g++) {
+          const p = pwAt(g), d = p - pwAt(g - 1);
+          if (Math.abs(d) >= 0x200) break;
+          if (d && dir && (d > 0) !== (dir > 0)) { turns++; tlo = Math.min(tlo, pwAt(g - 1)); thi = Math.max(thi, pwAt(g - 1)); }
+          if (d) dir = d;
+        }
+        if (turns >= 2 && ins.pw < tlo) { lo = tlo; hi = thi; }
+      }
       if (hi > lo) { ins.pwmSpeed = Math.min(255, movement(pwAt, pf, end)); ins.pwmMin = lo; ins.pwmMax = hi; }
       // filter: global registers, routed per voice
-      const mv = R(f, at + 0x18);
-      ins.vol = mv & 15; ins.songVol = false;
+      // a player that writes the filter first switches it on or off for a new note one frame late
+      const ff = f + 1 < moveEnd && (R(f, at + 0x17) !== R(f + 1, at + 0x17) || ((R(f, at + 0x18) ^ R(f + 1, at + 0x18)) & 0xF0)) ? f + 1 : f;
+      const mv = R(ff, at + 0x18);
+      ins.vol = R(f, at + 0x18) & 15; ins.songVol = false;
       ins.off3 = !!(mv & 0x80);
-      ins.filt = !!((R(f, at + 0x17) >> vc.bit) & 1);
+      ins.filt = !!((R(ff, at + 0x17) >> vc.bit) & 1);
       if (ins.filt) {
         ins.lp = !!(mv & 0x10); ins.bp = !!(mv & 0x20); ins.hp = !!(mv & 0x40);
-        ins.res = R(f, at + 0x17) >> 4;
+        ins.res = R(ff, at + 0x17) >> 4;
         // the next change of the cutoff after frame g
         const nextCut = function(g) {
           for (let i = g + 1; i < moveEnd; i++) { const d = cutAt(i) - cutAt(i - 1); if (d) return d; }
           return 0;
         };
+        // a jump of the cutoff: far more than its usual step in this note
+        const cutSteps = [];
+        for (let g = f + 1; g < moveEnd; g++) { const d = Math.abs(cutAt(g) - cutAt(g - 1)); if (d) cutSteps.push(d); }
+        cutSteps.sort(function(a, c){ return a - c; });
+        const jump = cutSteps.length >= 8 ? Math.max(24, Math.min(64, 4 * cutSteps[cutSteps.length >> 1])) : 64;
         // a filter table can start one frame after the gate: a big step that then turns back
-        let cf = f;
-        if (f + 2 < moveEnd) {
+        let cf = ff;
+        if (cf === f && f + 2 < moveEnd) {
           const d1 = cutAt(f + 1) - cutAt(f), d2 = nextCut(f + 1);
-          if (Math.abs(d1) >= 64 && d2 && (d1 > 0) !== (d2 > 0)) cf = f + 1;
+          if (Math.abs(d1) >= jump && d2 && (d1 > 0) !== (d2 > 0)) cf = f + 1;
         }
         ins.cut = cutAt(cf);
         // the sweep of this note ends where the filter jumps again: another voice's note restarted it
+        const startedBy = function(g) {
+          return voices.some(function(o) { return o !== vc && o.at === at && o.ons.some(function(x){ return x <= g && x >= g - 2; }); });
+        };
+        let turned = -1;
         let sweepEnd = moveEnd, dir = 0, still = 0, up = false, down = false;
         for (let g = cf + 1; g < moveEnd; g++) {
           const d = cutAt(g) - cutAt(g - 1);
           if (!d) { still++; continue; }
           const turns = function(a, c) { return a && c && (a > 0) !== (c > 0); };
-          if (Math.abs(d) >= 64 && (turns(dir, d) || (still >= 2 && turns(d, nextCut(g))))) { sweepEnd = g; break; }
+          if (Math.abs(d) >= jump && (turns(dir, d) || (still >= 2 && turns(d, nextCut(g)))) && (g - cf > 16 || startedBy(g))) { sweepEnd = g; break; }
+          if (turned < 0 && turns(dir, d)) turned = g;
           still = 0;
           dir = d;
           if (d > 0) up = true; else down = true;
         }
         ins.cutEnd = cutAt(sweepEnd - 1);
-        if (up && down) {
+        // a short rise before a long fall (or the other way round) is no LFO: the long way counts
+        let far = -1;
+        if (turned > 0 && turned - cf <= 8) {
+          const first = cutAt(turned - 1), way = Math.sign(cutAt(turned) - first);
+          let g = turned;
+          while (g + 1 < sweepEnd && (cutAt(g + 1) - cutAt(g)) * way >= 0) g++;
+          if (Math.abs(cutAt(g) - first) > 4 * Math.abs(first - ins.cut)) far = g;
+        }
+        if (far > 0) {
+          ins.cutEnd = cutAt(far);
+          ins.cutSpeed = Math.min(127, Math.max(1, Math.ceil(Math.abs(ins.cutEnd - ins.cut) / (far - cf))));
+        } else if (up && down) {
           // an LFO: the player bounces between two values, so those are the extremes, whatever the phase
           let cutLo = ins.cut, cutHi = ins.cut;
           for (let g = cf + 1; g < sweepEnd; g++) { cutLo = Math.min(cutLo, cutAt(g)); cutHi = Math.max(cutHi, cutAt(g)); }
@@ -8210,7 +8341,29 @@ function _sidDumpImport(regs, meta) {
       // a legato note (L): a note on under the held gate, the envelope goes on
       const leg = !!(vc.leg && vc.leg.has(f));
       cols[v][row] = { note: base, inst: 0, fx: leg ? "L" : null, fxval: 0 };
-      recs.push({ v: v, row: row, base: base, w: w, ins: ins, raw: raw, vibFrom: vibFrom });
+      recs.push({ v: v, row: row, base: base, w: w, ins: ins, raw: raw, vibFrom: vibFrom, cut: lateCut });
+    });
+  });
+
+  // ── slides: the pitch moves by U / D, one step per row, up to the pitch the slide ends on ──
+  voices.forEach(function(vc, v) {
+    const freqAt = function(g) { return Math.round((R(g, vc.b) | (R(g, vc.b + 1) << 8)) * clockScale); };
+    vc.slides.forEach(function(sl, k) {
+      const later = vc.ons.find(function(f){ return f > sl.from; });
+      const follow = vc.slides[k + 1];
+      const endRow = Math.min(totalRows, later !== undefined ? rowOf(later) : totalRows,
+        follow ? rowOf(follow.from) : totalRows);
+      let cur = freqAt(sl.from - 1);
+      for (let r = rowOf(sl.from); r < endRow; r++) {
+        const at = (rowStart[r] !== undefined ? rowStart[r] : rowStart[rowStart.length - 1] + (r - rowStart.length + 1) * speed) + (rowLen(r) >> 1);
+        const d = freqAt(Math.max(sl.from, Math.min(sl.to, at))) - cur;
+        if (!d && at >= sl.to) break;
+        const c = cols[v][r];
+        if (!d || c.note != null || c.fx) continue;
+        c.fx = d > 0 ? "U" : "D";
+        c.fxval = Math.min(255, Math.abs(d));
+        cur += Math.sign(d) * c.fxval;
+      }
     });
   });
 
@@ -8359,6 +8512,12 @@ function _sidDumpImport(regs, meta) {
     }
     stored[JSON.stringify(ins.table)] = true;
     tableLeft -= ins.table.length;
+  });
+  // a table that lost the step releasing the gate: a note cut on the nearest row instead
+  recs.forEach(function(r) {
+    if (!(r.cut >= 0) || r.cut >= totalRows || finalInsts[cols[r.v][r.row].inst].table.some(function(st){ return st.off; })) return;
+    const c = cols[r.v][r.cut];
+    if (c.note == null && !c.fx) { c.fx = "C"; c.fxval = 0; }
   });
   finalInsts.forEach(function(ins){
     const wave = [ins.tri && "TRI", ins.saw && "SAW", ins.pul && "PUL", ins.noi && "NOI"].filter(Boolean).join("+") || "---";
@@ -10401,7 +10560,7 @@ function setupSidEditor() {
   const sidVkbdDlg = document.getElementById("sid-virtual-keyboard-dialog");
   if (sidVkbdHdr && sidVkbdDlg) {
     sidVkbdHdr.addEventListener("pointerdown", function(e) {
-      if (e.target.closest("button")) return;
+      if (e.target.closest("button, [role=slider]")) return;
       const rect = sidVkbdDlg.getBoundingClientRect();
       _sidVkbdDrag = { dx: e.clientX - rect.left, dy: e.clientY - rect.top };
       try { sidVkbdHdr.setPointerCapture(e.pointerId); } catch(_) {}

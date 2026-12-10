@@ -119,6 +119,19 @@ html:is([data-theme="dark"], [data-theme="oled"], [data-theme="black"]) #sid-edi
   background: var(--sid-seg-on, color-mix(in srgb, var(--primary) 30%, var(--control-bg))); color: var(--text);
 }
 #sid-editor-dialog .sid-seg > :is(.sid-check:has(input:focus-visible), button:focus-visible) { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 70%, transparent); }
+/* one of several: the highlight is a thumb that slides to the chosen button (_sidMakeSegment) */
+#sid-editor-dialog .sid-seg--select { position: relative; isolation: isolate; }
+#sid-editor-dialog .sid-seg-thumb {
+  position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 0; width: 0; border-radius: 999px;
+  background: var(--sid-seg-on, color-mix(in srgb, var(--primary) 30%, var(--control-bg)));
+  transition: left 0.22s cubic-bezier(0.4, 0, 0.2, 1), width 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+#sid-editor-dialog .sid-seg.sid-seg--select > button[aria-pressed] { background: transparent; }
+/* any number of them (waveform, ring / sync, filter type): each one fades in and out */
+#sid-editor-dialog .sid-seg > .sid-check { transition: background 0.22s ease, color 0.22s ease; }
+@media (prefers-reduced-motion: reduce) {
+  #sid-editor-dialog :is(.sid-seg-thumb, .sid-seg > .sid-check, .sid-seg > button) { transition: none; }
+}
 #sid-editor-dialog .sid-select--segmented { position: absolute; width: 1px !important; height: 1px; min-width: 0; opacity: 0; pointer-events: none; padding: 0; border: 0; }
 #sid-editor-dialog .sid-filter-types { margin: 0 0 0 auto; }
 
@@ -186,3 +199,9 @@ html:is([data-theme="dark"], [data-theme="oled"], [data-theme="black"]) #sid-edi
 /* no top highlight and no downward shadow: the round thumb looks centred */
 #sid-editor-dialog :is(.sid-check, .me-check) input[type="checkbox"]:not(:focus-visible) { box-shadow: none; }
 #sid-editor-dialog :is(.sid-check, .me-check) input[type="checkbox"]::after { box-shadow: 0 0 2px rgba(0, 0, 0, 0.3); }
+
+/* themes with a light primary colour: dark marks on it, white is hard to see */
+html:is([data-theme="retro8"], [data-theme="commodore77"], [data-theme="c64"], [data-theme="phosphor"], [data-theme="beige"]) #sid-editor-dialog {
+  & :is(.sid-check, .me-check) input[type="checkbox"]:checked::after { background: var(--active-fg); }
+  & .sid-song-chip--playing, & .sid-tracker td.sid-cell--sel, & .sid-tracker td.sid-cell--sel * { color: var(--active-fg); }
+}
