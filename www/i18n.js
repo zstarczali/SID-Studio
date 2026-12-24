@@ -432,7 +432,7 @@ const translations = {
   "appLanguage": "Nyelv",
   "about": "Névjegy",
 
-  "donate": "Adományozás",
+  "donate": "Vegyél nekem egy kávét",
   "appExit": "Kilépés",
   "checkForUpdate": "Frissítés keresése",
   "updateChecking": "Új verzió keresése…",
@@ -899,7 +899,7 @@ const translations = {
   "appLanguage": "Language",
   "about": "About",
 
-  "donate": "Donation",
+  "donate": "Buy me a coffee",
   "appExit": "Exit",
   "checkForUpdate": "Check for Update",
   "updateChecking": "Checking for a new version…",
@@ -1361,7 +1361,7 @@ const translations = {
   "appLanguage": "Idioma",
   "about": "Acerca de",
 
-  "donate": "Donación",
+  "donate": "Invítame a un café",
   "appExit": "Salir",
   "checkForUpdate": "Buscar actualizaciones",
   "updateChecking": "Buscando una nueva versión…",
@@ -1823,7 +1823,7 @@ const translations = {
   "appLanguage": "Sprache",
   "about": "Über",
 
-  "donate": "Spenden",
+  "donate": "Spendier mir einen Kaffee",
   "appExit": "Beenden",
   "checkForUpdate": "Nach Updates suchen",
   "updateChecking": "Suche nach neuer Version…",
@@ -2285,7 +2285,7 @@ const translations = {
   "appLanguage": "Taal",
   "about": "Over",
 
-  "donate": "Doneren",
+  "donate": "Trakteer me op een koffie",
   "appExit": "Afsluiten",
   "checkForUpdate": "Controleren op updates...",
   "updateChecking": "Zoeken naar een nieuwe versie…",
@@ -2747,7 +2747,7 @@ const translations = {
   "appLanguage": "Język",
   "about": "O programie",
 
-  "donate": "Darowizna",
+  "donate": "Postaw mi kawę",
   "appExit": "Zakończ",
   "checkForUpdate": "Sprawdź aktualizacje",
   "updateChecking": "Sprawdzanie nowej wersji…",
@@ -3209,7 +3209,7 @@ const translations = {
   "appLanguage": "Lingua",
   "about": "Informazioni",
 
-  "donate": "Donazione",
+  "donate": "Offrimi un caffè",
   "appExit": "Esci",
   "checkForUpdate": "Controlla aggiornamenti",
   "updateChecking": "Ricerca di una nuova versione…",
