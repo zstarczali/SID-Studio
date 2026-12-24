@@ -1,6 +1,6 @@
 # VA SID Studio — User Manual
 
-**Version 1.9.1**
+**Version 1.9.2**
 
 VA SID Studio is a Commodore 64 SID music player and tracker for the desktop. It plays `.sid` files, including the whole High Voltage SID Collection, and Amiga and PC tracker modules, including the Modland collection, and lets you write tunes that run on a real C64. It is the SID part of [C64 Visual Assembler](https://www.c64va.pro/) as a standalone app.
 
@@ -48,7 +48,7 @@ The app is an empty workspace with a toolbar of icon buttons. Everything else fl
 | **Manual** | Opens this manual as a PDF, in your system's PDF viewer. |
 | **Check for update** | Looks for a new version, and downloads and installs it if you agree. The app restarts afterwards. It also looks at every start; **Skip this version** stops the question, the button stays lit. |
 | **About** | Shows the version (and those of VMA and VA-SID), the links and the license. |
-| **Donation** | The pink heart appears after 10 minutes in each app session. It opens the donation page on c64va.pro in your browser, where you can support development through PayPal. The timer starts again whenever you launch the app. |
+| **Buy me a coffee** | The pink coffee cup appears after 10 minutes in each app session. It opens the donation page on c64va.pro in your browser, where you can support development through PayPal. The timer starts again whenever you launch the app. |
 | **Exit** | Saves the tune and the playlist, then closes the app. |
 
 **To listen to a tune:** open the SID Player, press **+** and choose a `.sid` file, then click the tune in the list.

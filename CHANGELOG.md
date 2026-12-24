@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.2 - 2026-12-24
+
+- Donation: the toolbar button is now called **Buy me a coffee**, in every language, and its icon is a pink coffee cup instead of the heart. It opens the same donation page.
+
 ## 1.9.1 - 2026-12-10
 
 - SID Editor: the toolbar button of an open window (**Horizontal tracker**, **Channel spectrum**, **Channel curves**, **Virtual keyboard**, **Detach tracker**) is highlighted in the theme's colour.
