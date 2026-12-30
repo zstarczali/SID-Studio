@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VA SID Studio</title>
-  <script>(function(){var t=localStorage.getItem('c64-block-theme')||'dark',d=new Date();if(t==='christmas'&&d.getMonth()!==11){t=localStorage.getItem('c64-block-theme-before-christmas')||'dark';localStorage.setItem('c64-block-theme',t);}document.documentElement.dataset.theme=t;document.documentElement.style.background={'dark':'#1a1b26','oled':'#0d0d12','black':'#000000','commodore77':'#0a0a08','starlight':'#f4f1fa','beige':'#e4ddd0','c64':'#7869c4','ruby':'#1c1214','amethyst':'#17131f','phosphor':'#0b120d','retro80':'#1a1030','retro8':'#2b2266','christmas':'#0b2a5b','light':'#e8ecf1'}[t]||'#1a1b26';})();</script>
+  <title>Visual SID Studio</title>
+  <script>(function(){var t=localStorage.getItem('c64-block-theme')||'dark',d=new Date();if(t==='christmas'&&d.getMonth()!==11){t=localStorage.getItem('c64-block-theme-before-christmas')||'dark';localStorage.setItem('c64-block-theme',t);}document.documentElement.dataset.theme=t;document.documentElement.style.background={'dark':'#1a1b26','oled':'#0d0d12','black':'#000000','commodore77':'#0a0a08','starlight':'#f4f1fa','beige':'#e4ddd0','c64':'#7869c4','ruby':'#1c1214','amethyst':'#17131f','phosphor':'#0b120d','retro80':'#1a1030','retro8':'#2b2266','norton':'#000000','mac':'#a5a5a5','win11':'#eef3f9','win11dark':'#1c2026','christmas':'#0b2a5b','light':'#e8ecf1'}[t]||'#1a1b26';})();</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
 <body>
   <div id="splash-screen" class="splash-screen">
     <div class="splash-panel">
-      <img class="splash-image" src="assets/splash.png" alt="VA SID Studio">
+      <img class="splash-image" src="assets/splash.png" alt="Visual SID Studio">
       <div class="splash-loader"><div class="splash-loader-bar"></div></div>
       <span class="va-studio splash-studio" aria-hidden="true">Studio</span>
       <div class="splash-ready" aria-live="polite"><span id="splash-ready-text"></span><span class="splash-cursor" aria-hidden="true"></span></div>
@@ -89,6 +89,22 @@
                     <button class="secondary theme-option" data-theme-opt="retro8" type="button">
                       <span class="theme-option-dot" data-theme-opt="retro8" aria-hidden="true"></span>
                       <span>Retro 8-bit</span>
+                    </button>
+                    <button class="secondary theme-option" data-theme-opt="norton" type="button">
+                      <span class="theme-option-dot" data-theme-opt="norton" aria-hidden="true"></span>
+                      <span>Norton Commander</span>
+                    </button>
+                    <button class="secondary theme-option" data-theme-opt="mac" type="button">
+                      <span class="theme-option-dot" data-theme-opt="mac" aria-hidden="true"></span>
+                      <span>Classic Mac</span>
+                    </button>
+                    <button class="secondary theme-option" data-theme-opt="win11" type="button">
+                      <span class="theme-option-dot" data-theme-opt="win11" aria-hidden="true"></span>
+                      <span>Windows 11 Light</span>
+                    </button>
+                    <button class="secondary theme-option" data-theme-opt="win11dark" type="button">
+                      <span class="theme-option-dot" data-theme-opt="win11dark" aria-hidden="true"></span>
+                      <span>Windows 11 Dark</span>
                     </button>
                     <button class="secondary theme-option" data-theme-opt="christmas" type="button" hidden>
                       <span class="theme-option-dot" data-theme-opt="christmas" aria-hidden="true"></span>
@@ -804,9 +820,9 @@
     <div class="about-card">
       <div class="about-header">
         <div class="about-logo">
-          <img src="assets/logo-about.png" alt="VA SID Studio" width="160" height="160">
+          <img src="assets/logo-about.png" alt="Visual SID Studio" width="160" height="160">
         </div>
-        <h2 class="about-title">VA SID <span class="va-studio about-studio">Studio</span></h2>
+        <h2 class="about-title">Visual SID <span class="va-studio about-studio">Studio</span></h2>
         <p class="about-version" id="about-version">v?</p>
         <p class="about-version" id="about-vma-version"><span id="about-vma-version-label">VMA compiler version:</span> <span id="about-vma-version-value">v?</span></p>
         <p class="about-version" id="about-va-sid-version"><span id="about-va-sid-version-label">VA-SID version:</span> <span id="about-va-sid-version-value">v?</span></p>
@@ -817,7 +833,7 @@
           <p class="about-author">&#169; 2026 Zsolt Tarczali</p>
           <p class="about-contact"><a href="mailto:retroboj@outlook.com">retroboj@outlook.com</a></p>
           <p class="about-repo"><span id="about-license-label">License:</span><br><a href="https://github.com/zstarczali/SID-Studio/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a> (<a href="https://github.com/zstarczali/SID-Studio/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer">VICE/reSID: GPL</a>)</p>
-          <p class="about-repo"><span id="about-repo-label">VA SID Studio GitHub repository:</span><br><a href="https://github.com/zstarczali/va-sid-editor" target="_blank" rel="noopener noreferrer">github.com/zstarczali/va-sid-editor</a></p>
+          <p class="about-repo"><span id="about-repo-label">Visual SID Studio GitHub repository:</span><br><a href="https://github.com/zstarczali/va-sid-editor" target="_blank" rel="noopener noreferrer">github.com/zstarczali/va-sid-editor</a></p>
         </div>
         <div class="about-col about-col-right">
           <div class="about-compilers">
@@ -826,7 +842,7 @@
               <p class="about-repo"><span id="about-website-label">Visual Assembler website:</span><br><a href="https://www.c64va.pro" target="_blank" rel="noopener noreferrer">www.c64va.pro</a></p>
             </div>
             <div class="about-compiler">
-              <img class="about-ub-banner" src="assets/vma-banner.png" alt="Visual Macro Assembler">
+              <img class="about-compiler-logo" src="assets/vma-logo.webp" alt="Visual Macro Assembler">
               <p class="about-repo"><span id="about-vma-repo-label">VMA GitHub repository:</span><br><a href="https://github.com/zstarczali/VMA" target="_blank" rel="noopener noreferrer">github.com/zstarczali/VMA</a></p>
             </div>
           </div>

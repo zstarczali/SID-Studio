@@ -1,11 +1,14 @@
-VA SID STUDIO 1.9.2 - INSTALLATION GUIDE
+VA SID STUDIO 1.9.3 - INSTALLATION GUIDE
 ==================================
 
 This guide covers installation on Windows, Linux and macOS.
 
 Project: https://github.com/zstarczali/va-sid-editor
 
-New in 1.9.2: the Donation button is now Buy me a coffee, with a
+New in 1.9.3: four new themes (Norton Commander, Classic Mac,
+Windows 11 Light and Dark); the window title, splash screen and
+About window say Visual SID Studio.
+1.9.2: the Donation button is now Buy me a coffee, with a
 coffee cup.
 1.9.1: SID Editor: the buttons of the open windows are
 highlighted, and the Virtual keyboard button closes the keyboard too.
