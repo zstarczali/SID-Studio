@@ -2434,7 +2434,9 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); }
 }
 [data-theme="light"] .about-dialog,
 [data-theme="starlight"] .about-dialog,
-[data-theme="beige"] .about-dialog {
+[data-theme="beige"] .about-dialog,
+[data-theme="mac"] .about-dialog,
+[data-theme="win11"] .about-dialog {
   border-color: color-mix(in srgb, var(--text) 45%, var(--panel));
 }
 .about-dialog::backdrop {
@@ -2536,6 +2538,12 @@ html[data-theme="c64"] .va-studio { color: #ffffff; text-shadow: none; }
   object-fit: contain;
   border-radius: 6px;
 }
+.about-compiler-logo {
+  width: 100%;
+  max-width: 220px;
+  height: 72px;
+  object-fit: contain;
+}
 .about-desc {
   margin: 4px 0;
   font-size: 0.88rem;
@@ -2587,7 +2595,9 @@ html:has(#splash-screen) { overflow: hidden; }
 .splash-panel.ready { opacity: 1; }
 [data-theme="light"] .splash-panel,
 [data-theme="starlight"] .splash-panel,
-[data-theme="beige"] .splash-panel { border-color: color-mix(in srgb, var(--text) 45%, var(--panel)); }
+[data-theme="beige"] .splash-panel,
+[data-theme="mac"] .splash-panel,
+[data-theme="win11"] .splash-panel { border-color: color-mix(in srgb, var(--text) 45%, var(--panel)); }
 .splash-image {
   flex: 0 0 auto;
   /* 30% larger than the old 340 px; the PNG's transparent top/bottom (190 / 51 of 900 px) is pulled in
@@ -2856,3 +2866,435 @@ html[data-theme="christmas"] .splash-loader-bar { background: var(--xm-garland);
 .sid-resize-grip:hover, .sid-resize-grip:focus-visible { background: transparent; color: var(--primary); opacity: 1; }
 .sid-viz-mode { width: 108px; min-width: 80px; min-height: 0; height: 24px; padding: 1px 22px 1px 8px; font-size: .75rem; margin-left: auto; }
 .sid-viz-mode + .sid-viz-bands { margin-left: 0; }
+
+/* ── Classic Mac ─────────────────────────────────────────────────────────────
+   Mac OS 7 - 9 "Platinum": a dithered grey desktop, light grey windows with a
+   thin black frame and a hard shadow, striped title bars, rounded push buttons
+   with a ring around the default one and lavender highlights. */
+html[data-theme="mac"] {
+  color-scheme: light;
+  background-color: #a5a5a5;
+  --mac-stripes: repeating-linear-gradient(180deg, #ffffff 0 1px, #dddddd 1px 2px, #8c8c8c 2px 3px, #dddddd 3px 4px);
+  --bg: #dddddd;
+  --bg-accent: #cccccc;
+  --panel: #dddddd;
+  --panel-strong: #e6e6e6;
+  --panel-border: #8c8c8c;
+  --text: #000000;
+  --muted: #4a4a4a;
+  --primary: #4a4ab8;
+  --primary-deep: #333399;
+  --secondary: #2b2b2b;
+  --secondary-soft: rgba(0, 0, 0, 0.08);
+  --surface-soft: rgba(255, 255, 255, 0.45);
+  --control-bg: #e6e6e6;
+  --active-bg: #4a4ab8;
+  --active-fg: #ffffff;
+  --shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
+  --input-bg: #ffffff;
+  --output-bg: #ffffff;
+  --output-text: #000000;
+  --monitor-text: #000000;
+  --error: #b00020;
+  --accent: var(--primary);
+  --hl-comment: #6b6b6b;
+  --hl-directive: #8a2be2;
+  --hl-mnem: #0033aa;
+  --hl-number: #b03a00;
+  --hl-string: #0a7a2f;
+  --hl-label: #a0005a;
+  --hl-macro: #006d77;
+  --hl-macro-param: #6b5500;
+}
+html[data-theme="mac"] body,
+html[data-theme="mac"] .splash-screen {
+  background: repeating-conic-gradient(#9c9c9c 0 25%, #aeaeae 0 50%) 0 0 / 4px 4px;
+}
+html[data-theme="mac"] body {
+  font-family: Chicago, ChicagoFLF, Charcoal, Geneva, Verdana, "Lucida Grande", sans-serif;
+}
+html[data-theme="mac"],
+html[data-theme="mac"] * {
+  scrollbar-color: #9c9ce0 #eeeeee;
+}
+/* the menu bar */
+html[data-theme="mac"] #app-toolbar {
+  background: #eeeeee;
+  border-bottom: 1px solid #000000;
+}
+/* windows and menus: a thin black frame and a hard shadow */
+html[data-theme="mac"] :is(.ed-file-menu, .splash-panel, .theme-picker-panel, .sid-vkbd-card, .sid-trk-float) {
+  border: 1px solid #000000;
+  border-radius: 0;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
+}
+html[data-theme="mac"] dialog {
+  border: 1px solid #000000 !important;
+  border-radius: 0;
+  box-shadow: inset 1px 1px #ffffff, 3px 3px 0 rgba(0, 0, 0, 0.5);
+}
+html[data-theme="mac"] dialog > div,
+html[data-theme="mac"] #sid-editor-dialog :is(.sid-card, .sid-hdr) {
+  border-radius: 0;
+}
+html[data-theme="mac"] dialog::backdrop {
+  background: rgba(60, 60, 60, 0.35);
+  backdrop-filter: none;
+}
+/* push buttons */
+html[data-theme="mac"] :is(.primary, .secondary) {
+  background: #dddddd;
+  color: #000000;
+  border: 1px solid #000000;
+  border-radius: 5px;
+  box-shadow: inset 1px 1px #ffffff, inset -1px -1px #9c9c9c;
+}
+html[data-theme="mac"] .primary {
+  font-weight: 700;
+  box-shadow: inset 1px 1px #ffffff, inset -1px -1px #9c9c9c, 0 0 0 1px #dddddd, 0 0 0 3px #000000;
+}
+html[data-theme="mac"] :is(.primary, .secondary):hover:not(:disabled) {
+  background: #ececec;
+  color: #000000;
+}
+html[data-theme="mac"] :is(.primary, .secondary):active:not(:disabled) {
+  background: #666666;
+  color: #ffffff;
+  transform: none;
+}
+html[data-theme="mac"] :is(input:is([type="text"], [type="search"], [type="number"], [type="password"], [type="url"], [type="email"], :not([type])), select) {
+  background-color: #ffffff;
+  color: #000000;
+  border-color: #000000;
+  box-shadow: inset 1px 1px #bbbbbb;
+}
+/* striped title bars; the texts lie on a plain patch */
+html[data-theme="mac"] :is(.sid-hdr, .sid-trk-float-hdr, .sid-vkbd-hdr, .websid-play-header) {
+  background: var(--mac-stripes) !important;
+  border-bottom: 1px solid #000000;
+}
+html[data-theme="mac"] :is(.sid-hdr, .sid-trk-float-hdr, .sid-vkbd-hdr, .websid-play-header) > :not(button, input, select, .ed-file, [class*="knob"]) {
+  background-color: #dddddd;
+  padding-inline: 8px;
+}
+html[data-theme="mac"] :is(.sid-hdr, .sid-trk-float-hdr, .sid-vkbd-hdr, .websid-play-header) > button {
+  background-color: #dddddd;
+  color: #000000;
+  border: 1px solid #000000;
+  border-radius: 0;
+  box-shadow: inset 1px 1px #ffffff, inset -1px -1px #9c9c9c;
+}
+html[data-theme="mac"] .ed-file-menu button { border: 0; box-shadow: none; }
+html[data-theme="mac"] .ed-file-menu button:hover:not(:disabled) {
+  background: #333399;
+  color: #ffffff;
+}
+html[data-theme="mac"] .theme-toggle-glyph { border-radius: 2px; }
+html[data-theme="mac"] .theme-toggle-glyph::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  background: linear-gradient(180deg, #61bb46 0 17%, #fdb827 0 33%, #f5821f 0 50%, #e03a3e 0 67%, #963d97 0 83%, #009ddc 0);
+}
+.theme-option-dot[data-theme-opt="mac"] { background: repeating-linear-gradient(180deg, #ffffff 0 2px, #777777 2px 3px); border-color: #000000; }
+html[data-theme="mac"] .splash-loader-bar { background: #9c9ce0; }
+/* own I-beam: the system one could stay invisible over the white fields */
+html[data-theme="mac"] :is(textarea, input:is([type="text"], [type="search"], [type="number"], [type="password"], [type="url"], [type="email"], :not([type]))):not(:disabled) {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='20' fill='none'%3E%3Cpath d='M4 2.5h2.5L8 4l1.5-1.5H12M8 4v12M4 17.5h2.5L8 16l1.5 1.5H12' stroke='%23fff' stroke-width='3.5'/%3E%3Cpath d='M4 2.5h2.5L8 4l1.5-1.5H12M8 4v12M4 17.5h2.5L8 16l1.5 1.5H12' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E") 8 10, text;
+}
+html[data-theme="mac"] ::selection { background: #b8b8f0; color: #000000; }
+html[data-theme="mac"] #sid-editor-dialog .sid-hdr .sid-master-vol-wrap { min-width: max-content; padding-inline: 8px 14px; }
+
+/* ── Norton Commander ────────────────────────────────────────────────────────
+   The DOS file manager in 80x25 text mode: blue panels in double cyan frames,
+   yellow highlights, a cyan menu bar and title bars, one DOS font, square
+   corners and hard black shadows. Colours are the 16 of the VGA text mode. */
+html[data-theme="norton"] {
+  color-scheme: dark;
+  background-color: #000000;
+  --nc-font: "Perfect DOS VGA 437", "Px437 IBM VGA 8x16", "Cascadia Mono", "Cascadia Code", Consolas, Menlo, "DejaVu Sans Mono", monospace;
+  --bg: #000080;
+  --bg-accent: #000066;
+  --panel: #0000aa;
+  --panel-strong: #000099;
+  --panel-border: #00aaaa;
+  --text: #55ffff;
+  --muted: #00b8b8;
+  --primary: #ffff55;
+  --primary-deep: #d6d600;
+  --secondary: #55ffff;
+  --secondary-soft: rgba(85, 255, 255, 0.14);
+  --surface-soft: rgba(85, 255, 255, 0.07);
+  --control-bg: #000088;
+  --active-bg: #00aaaa;
+  --active-fg: #000000;
+  --shadow: none;
+  --input-bg: #000066;
+  --output-bg: #0000aa;
+  --output-text: #55ffff;
+  --monitor-text: #aaaaaa;
+  --error: #ff8888;
+  --accent: var(--primary);
+  --hl-comment: #aaaaaa;
+  --hl-directive: #ff55ff;
+  --hl-mnem: #ffffff;
+  --hl-number: #55ff55;
+  --hl-string: #ffff55;
+  --hl-label: #55ffff;
+  --hl-macro: #ff8888;
+  --hl-macro-param: #ffcc66;
+}
+html[data-theme="norton"] body { background: #000000; }
+html[data-theme="norton"] :is(body, button, input, select) { font-family: var(--nc-font); }
+html[data-theme="norton"] :is(button, input, select, textarea, dialog, details, summary, pre, .panel, .secondary, .primary, .ed-file-menu):not([class*="knob"]):not(.theme-option-dot),
+html[data-theme="norton"] dialog > div,
+html[data-theme="norton"] #sid-editor-dialog :is(.sid-card, .sid-panel, .sid-hdr),
+html[data-theme="norton"] button:is(.sid-knob--midi, .sid-knob--learning) {
+  border-radius: 0 !important;
+}
+/* double frames */
+html[data-theme="norton"] :is(.theme-picker-panel, .sid-vkbd-card, .sid-trk-float) {
+  border: 3px double #55ffff;
+  box-shadow: none;
+}
+html[data-theme="norton"] dialog {
+  border: 3px double #55ffff !important;
+  box-shadow: 10px 10px 0 rgba(0, 0, 0, 0.65);
+}
+html[data-theme="norton"] dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: none;
+}
+/* the cyan menu bar; the theme menu that opens from it is blue again */
+html[data-theme="norton"] #app-toolbar {
+  background: #00aaaa;
+  color: #000000;
+  border-color: #00aaaa;
+  --text: #000000;
+  --muted: #002b2b;
+  --primary: #0000aa;
+  --secondary: #000000;
+  --panel: #aaaaaa;
+  --panel-border: #006666;
+  --control-bg: transparent;
+}
+html[data-theme="norton"] #app-toolbar .theme-picker-panel {
+  --text: #55ffff;
+  --muted: #00b8b8;
+  --primary: #ffff55;
+  --secondary: #55ffff;
+  --panel: #0000aa;
+  --panel-border: #00aaaa;
+  --control-bg: #000088;
+  color: #55ffff;
+}
+html[data-theme="norton"] #app-toolbar > :is(.main-tb-btn, .theme-picker-menu > summary):hover:not(:disabled) {
+  background: #000000;
+  color: #ffffff;
+}
+/* buttons: cyan bar on blue, the default one is filled */
+html[data-theme="norton"] .primary {
+  background: #00aaaa;
+  color: #000000;
+  border-color: #55ffff;
+  font-weight: 700;
+  box-shadow: none;
+}
+html[data-theme="norton"] .secondary { box-shadow: none; }
+html[data-theme="norton"] :is(.primary, .secondary):hover:not(:disabled) {
+  background: #ffff55;
+  color: #000000;
+}
+/* title bars */
+html[data-theme="norton"] :is(.sid-hdr, .sid-trk-float-hdr, .sid-vkbd-hdr, .websid-play-header) {
+  background: #00aaaa !important;
+  color: #000000;
+  border-bottom-color: #55ffff;
+  --text: #000000;
+  --muted: #002b2b;
+  --primary: #000080;
+  --secondary: #000000;
+}
+html[data-theme="norton"] :is(.sid-hdr, .sid-trk-float-hdr, .sid-vkbd-hdr, .websid-play-header) :is(button, input, select, .ed-file-menu, [class*="knob"]) {
+  --text: #55ffff;
+  --muted: #00b8b8;
+  --primary: #ffff55;
+  --secondary: #55ffff;
+  --panel: #0000aa;
+  --panel-border: #00aaaa;
+}
+html[data-theme="norton"] :is(.sid-hdr, .sid-trk-float-hdr, .sid-vkbd-hdr, .websid-play-header) > button {
+  background-color: #0000aa;
+  color: #55ffff;
+}
+html[data-theme="norton"] .ed-file-menu button:hover:not(:disabled) {
+  background: #00aaaa;
+  color: #000000;
+}
+html[data-theme="norton"] .theme-toggle-glyph { border-radius: 0; }
+html[data-theme="norton"] .theme-toggle-glyph::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  background: linear-gradient(90deg, #0000aa 0 42%, #55ffff 42% 58%, #0000aa 58%);
+}
+.theme-option-dot[data-theme-opt="norton"] { background: linear-gradient(180deg, #00aaaa 0 30%, #0000aa 30%); border-color: #ffff55; }
+html[data-theme="norton"] .splash-loader-bar { background: #ffff55; }
+html[data-theme="norton"] ::selection { background: #00aaaa; color: #000000; }
+
+/* ── Windows 11 Light / Dark ─────────────────────────────────────────────────
+   Fluent: a soft tint in place of Mica, rounded cards with thin borders, one
+   blue accent and fields with a stronger bottom line. The two themes share the
+   rules and differ only in their colours. */
+html[data-theme="win11"] {
+  color-scheme: light;
+  background-color: #eef3f9;
+  --bg: #eef3f9;
+  --bg-accent: #e3eaf3;
+  --panel: #fbfcfe;
+  --panel-strong: #f3f6fa;
+  --panel-border: #d5dce4;
+  --text: #1b1b1b;
+  --muted: #5d6167;
+  --primary: #005fb8;
+  --primary-deep: #004c94;
+  --secondary: #3b4654;
+  --secondary-soft: rgba(0, 0, 0, 0.05);
+  --surface-soft: rgba(255, 255, 255, 0.6);
+  --control-bg: #ffffff;
+  --active-bg: #005fb8;
+  --active-fg: #ffffff;
+  --shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  --input-bg: #ffffff;
+  --output-bg: #ffffff;
+  --output-text: #1b1b1b;
+  --monitor-text: #1b1b1b;
+  --error: #c42b1c;
+  --accent: var(--primary);
+  --w11-hover: #eaf0f7;
+  --w11-field-line: #868b91;
+  --w11-bg: linear-gradient(150deg, #e9f1fb 0%, #f1f3f9 55%, #f3eef8 100%);
+  --hl-comment: #5f6b66;
+  --hl-directive: #7a3e9d;
+  --hl-mnem: #005fb8;
+  --hl-number: #0f6b3a;
+  --hl-string: #a4262c;
+  --hl-label: #8a4b00;
+  --hl-macro: #00666d;
+  --hl-macro-param: #6b5500;
+}
+html[data-theme="win11dark"] {
+  color-scheme: dark;
+  background-color: #1c2026;
+  --bg: #1c2026;
+  --bg-accent: #252a31;
+  --panel: #2a2e34;
+  --panel-strong: #30353c;
+  --panel-border: #434951;
+  --text: #ffffff;
+  --muted: #b9bec6;
+  --primary: #60cdff;
+  --primary-deep: #3fb6ec;
+  --secondary: #cfd6de;
+  --secondary-soft: rgba(255, 255, 255, 0.07);
+  --surface-soft: rgba(255, 255, 255, 0.04);
+  --control-bg: #343940;
+  --active-bg: #60cdff;
+  --active-fg: #00263a;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --input-bg: #1f2328;
+  --output-bg: #23272d;
+  --output-text: #ffffff;
+  --monitor-text: #e4e8ee;
+  --error: #ff99a4;
+  --accent: var(--primary);
+  --w11-hover: #3d434b;
+  --w11-field-line: #8d949d;
+  --w11-bg: linear-gradient(150deg, #1a2230 0%, #1f2127 55%, #251f2c 100%);
+  --hl-comment: #9aa5a0;
+  --hl-directive: #d7a6f5;
+  --hl-mnem: #60cdff;
+  --hl-number: #7fdca4;
+  --hl-string: #ffab91;
+  --hl-label: #ffd479;
+  --hl-macro: #6fe0d6;
+  --hl-macro-param: #e6cf8b;
+}
+html:is([data-theme="win11"], [data-theme="win11dark"]) :is(body, .splash-screen) { background: var(--w11-bg) fixed; }
+html:is([data-theme="win11"], [data-theme="win11dark"]) :is(body, button, input, select) {
+  font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+html:is([data-theme="win11"], [data-theme="win11dark"]) #app-toolbar {
+  background: color-mix(in srgb, var(--panel) 85%, transparent);
+  border-bottom: 1px solid var(--panel-border);
+}
+html:is([data-theme="win11"], [data-theme="win11dark"]) :is(.splash-panel, .theme-picker-panel, .sid-vkbd-card, .sid-trk-float) {
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+html:is([data-theme="win11"], [data-theme="win11dark"]) dialog {
+  border: 1px solid var(--panel-border) !important;
+  border-radius: 8px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+}
+html:is([data-theme="win11"], [data-theme="win11dark"]) dialog::backdrop {
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: none;
+}
+/* buttons and fields */
+html:is([data-theme="win11"], [data-theme="win11dark"]) :is(.primary, .secondary) {
+  background: var(--control-bg);
+  color: var(--text);
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  box-shadow: none;
+}
+html:is([data-theme="win11"], [data-theme="win11dark"]) .secondary:hover:not(:disabled) {
+  background: var(--w11-hover);
+  color: var(--text);
+}
+html:is([data-theme="win11"], [data-theme="win11dark"]) .primary {
+  background: var(--primary);
+  color: var(--active-fg);
+  border-color: var(--primary);
+}
+html:is([data-theme="win11"], [data-theme="win11dark"]) .primary:hover:not(:disabled) {
+  background: var(--primary-deep);
+  color: var(--active-fg);
+}
+html:is([data-theme="win11"], [data-theme="win11dark"]) :is(input:is([type="text"], [type="search"], [type="number"], [type="password"], [type="url"], [type="email"], :not([type])), select) {
+  border-color: var(--panel-border);
+  border-bottom-color: var(--w11-field-line);
+  border-radius: 4px;
+  box-shadow: none;
+}
+html:is([data-theme="win11"], [data-theme="win11dark"]) :is(input:is([type="text"], [type="search"], [type="number"], [type="password"], [type="url"], [type="email"], :not([type])), select):focus {
+  border-bottom-color: var(--primary);
+  box-shadow: inset 0 -1px 0 var(--primary);
+}
+/* title bars */
+html:is([data-theme="win11"], [data-theme="win11dark"]) :is(.sid-hdr, .sid-trk-float-hdr, .sid-vkbd-hdr, .websid-play-header) {
+  background: var(--panel-strong) !important;
+  border-bottom: 1px solid var(--panel-border);
+}
+html:is([data-theme="win11"], [data-theme="win11dark"]) .ed-file-menu { border-radius: 8px; }
+html:is([data-theme="win11"], [data-theme="win11dark"]) .ed-file-menu button:hover:not(:disabled) {
+  background: var(--w11-hover);
+  color: var(--text);
+}
+html:is([data-theme="win11"], [data-theme="win11dark"]) .theme-toggle-glyph { border-radius: 2px; }
+html:is([data-theme="win11"], [data-theme="win11dark"]) .theme-toggle-glyph::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  background:
+    linear-gradient(var(--primary) 0 0) 0 0 / 45% 45% no-repeat,
+    linear-gradient(var(--primary) 0 0) 100% 0 / 45% 45% no-repeat,
+    linear-gradient(var(--primary) 0 0) 0 100% / 45% 45% no-repeat,
+    linear-gradient(var(--primary) 0 0) 100% 100% / 45% 45% no-repeat;
+}
+.theme-option-dot[data-theme-opt="win11"] { background: linear-gradient(135deg, #eef3f9 50%, #005fb8 50%); border-color: #868b91; }
+.theme-option-dot[data-theme-opt="win11dark"] { background: linear-gradient(135deg, #1c2026 50%, #60cdff 50%); border-color: #868b91; }
+html:is([data-theme="win11"], [data-theme="win11dark"]) .splash-loader-bar { background: var(--primary); }
+html:is([data-theme="win11"], [data-theme="win11dark"]) ::selection { background: var(--primary); color: var(--active-fg); }

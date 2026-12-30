@@ -7,7 +7,7 @@ const root = path.join(__dirname, "..", "www");
 const css = fs.readFileSync(path.join(root, "style.css"), "utf8");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 
-for (const theme of ["ruby", "amethyst", "phosphor", "retro80", "retro8"]) {
+for (const theme of ["ruby", "amethyst", "phosphor", "retro80", "retro8", "norton", "mac", "win11", "win11dark"]) {
   test(`${theme} theme is wired into the CSS, picker and head script`, () => {
     const block = [...css.matchAll(new RegExp(`html\\[data-theme="${theme}"\\] \\{([^}]*)\\}`, "g"))]
       .find(m => m[1].includes("--bg:"));

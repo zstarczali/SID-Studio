@@ -461,7 +461,7 @@ const translations = {
   "aboutWebsiteLabel": "Visual Assembler weboldal:",
   "aboutSidCreditLabel": "SID emuláció: reSID (Dag Lem), Rust port: resid-rs (Sebastian Jastrzebski). GitHub repository:",
   "aboutModCreditLabel": "Modul-lejátszás: libopenmpt 0.8.10 (OpenMPT projekt). Weboldal:",
-  "aboutRepoLabel": "VA SID Studio GitHub repository:",
+  "aboutRepoLabel": "Visual SID Studio GitHub repository:",
   "aboutVmaRepoLabel": "VMA GitHub repository:",
   "aboutVmaVersionLabel": "VMA fordító verzió:",
   "aboutVaSidVersionLabel": "VA-SID verzió:"
@@ -928,7 +928,7 @@ const translations = {
   "aboutWebsiteLabel": "Visual Assembler website:",
   "aboutSidCreditLabel": "SID emulation: reSID by Dag Lem, Rust port resid-rs by Sebastian Jastrzebski. GitHub repository:",
   "aboutModCreditLabel": "Module playback: libopenmpt 0.8.10 by the OpenMPT project. Website:",
-  "aboutRepoLabel": "VA SID Studio GitHub repository:",
+  "aboutRepoLabel": "Visual SID Studio GitHub repository:",
   "aboutVmaRepoLabel": "VMA GitHub repository:",
   "aboutVmaVersionLabel": "VMA compiler version:",
   "aboutVaSidVersionLabel": "VA-SID version:"
@@ -1390,7 +1390,7 @@ const translations = {
   "aboutWebsiteLabel": "Sitio web de Visual Assembler:",
   "aboutSidCreditLabel": "Emulación SID: reSID de Dag Lem, port a Rust resid-rs de Sebastian Jastrzebski. Repositorio de GitHub:",
   "aboutModCreditLabel": "Reproducción de módulos: libopenmpt 0.8.10 del proyecto OpenMPT. Sitio web:",
-  "aboutRepoLabel": "Repositorio de GitHub de VA SID Studio:",
+  "aboutRepoLabel": "Repositorio de GitHub de Visual SID Studio:",
   "aboutVmaRepoLabel": "Repositorio de GitHub de VMA:",
   "aboutVmaVersionLabel": "Versión del compilador VMA:",
   "aboutVaSidVersionLabel": "Versión de VA-SID:"
@@ -1852,7 +1852,7 @@ const translations = {
   "aboutWebsiteLabel": "Visual Assembler Website:",
   "aboutSidCreditLabel": "SID-Emulation: reSID von Dag Lem, Rust-Portierung resid-rs von Sebastian Jastrzebski. GitHub-Repository:",
   "aboutModCreditLabel": "Modul-Wiedergabe: libopenmpt 0.8.10 vom OpenMPT-Projekt. Website:",
-  "aboutRepoLabel": "GitHub-Repository von VA SID Studio:",
+  "aboutRepoLabel": "GitHub-Repository von Visual SID Studio:",
   "aboutVmaRepoLabel": "GitHub-Repository von VMA:",
   "aboutVmaVersionLabel": "VMA-Compiler-Version:",
   "aboutVaSidVersionLabel": "VA-SID-Version:"
@@ -2314,7 +2314,7 @@ const translations = {
   "aboutWebsiteLabel": "Visual Assembler-website:",
   "aboutSidCreditLabel": "SID-emulatie: reSID van Dag Lem, Rust-port resid-rs van Sebastian Jastrzebski. GitHub-repository:",
   "aboutModCreditLabel": "Moduleweergave: libopenmpt 0.8.10 van het OpenMPT-project. Website:",
-  "aboutRepoLabel": "GitHub-repository van VA SID Studio:",
+  "aboutRepoLabel": "GitHub-repository van Visual SID Studio:",
   "aboutVmaRepoLabel": "GitHub-repository van VMA:",
   "aboutVmaVersionLabel": "VMA-compilerversie:",
   "aboutVaSidVersionLabel": "VA-SID-versie:"
@@ -2776,7 +2776,7 @@ const translations = {
   "aboutWebsiteLabel": "Strona Visual Assembler:",
   "aboutSidCreditLabel": "Emulacja SID: reSID autorstwa Daga Lema, port do Rusta resid-rs autorstwa Sebastiana Jastrzebskiego. Repozytorium GitHub:",
   "aboutModCreditLabel": "Odtwarzanie modułów: libopenmpt 0.8.10 projektu OpenMPT. Strona:",
-  "aboutRepoLabel": "Repozytorium GitHub VA SID Studio:",
+  "aboutRepoLabel": "Repozytorium GitHub Visual SID Studio:",
   "aboutVmaRepoLabel": "Repozytorium GitHub VMA:",
   "aboutVmaVersionLabel": "Wersja kompilatora VMA:",
   "aboutVaSidVersionLabel": "Wersja VA-SID:"
@@ -3238,7 +3238,7 @@ const translations = {
   "aboutWebsiteLabel": "Sito web di Visual Assembler:",
   "aboutSidCreditLabel": "Emulazione SID: reSID di Dag Lem, port in Rust resid-rs di Sebastian Jastrzebski. Repository GitHub:",
   "aboutModCreditLabel": "Riproduzione dei moduli: libopenmpt 0.8.10 del progetto OpenMPT. Sito web:",
-  "aboutRepoLabel": "Repository GitHub di VA SID Studio:",
+  "aboutRepoLabel": "Repository GitHub di Visual SID Studio:",
   "aboutVmaRepoLabel": "Repository GitHub di VMA:",
   "aboutVmaVersionLabel": "Versione del compilatore VMA:",
   "aboutVaSidVersionLabel": "Versione di VA-SID:"

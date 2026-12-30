@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.3 - 2026-12-30
+
+- Four new themes, the same as in C64 Visual Assembler: **Norton Commander** (the DOS file manager in text mode: blue panels in double cyan frames, yellow highlights, a cyan menu bar), **Classic Mac** (Mac OS 7 to 9: striped title bars, thin black frames), **Windows 11 Light** and **Windows 11 Dark** (rounded windows, one blue accent). Pick them with **Toggle theme** on the toolbar.
+- The window title, the splash screen and the About window say **Visual SID Studio**.
+- About: the new VMA logo, the same as in C64 Visual Assembler.
+
 ## 1.9.2 - 2026-12-24
 
 - Donation: the toolbar button is now called **Buy me a coffee**, in every language, and its icon is a pink coffee cup instead of the heart. It opens the same donation page.
