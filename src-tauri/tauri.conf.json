@@ -1,6 +1,6 @@
 {
   "productName": "VA SID Studio",
-  "version": "1.9.3",
+  "version": "1.9.4",
   "identifier": "hu.zstarczali.vasidstudio",
   "build": {
     "frontendDist": "../www"

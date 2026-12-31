@@ -1,4 +1,4 @@
-# VA SID Studio 1.9.3
+# VA SID Studio 1.9.4
 
 <p align="center">
   <img src="www/assets/logo-about.png" alt="VA SID Studio logo">

@@ -1,6 +1,6 @@
 {
   "name": "va-sid-studio",
-  "version": "1.9.3",
+  "version": "1.9.4",
   "description": "Commodore 64 SID player and tracker, extracted from C64 Visual Assembler.",
   "author": "Zsolt Tarczali",
   "license": "MIT",
