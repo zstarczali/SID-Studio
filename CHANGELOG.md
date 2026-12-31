@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.4 - 2026-12-31
+
+- Classic Mac theme: the × close button sits in the middle of its frame in the Classic Mac title bars; before, there was more room above it than below, and its height depended on the font.
+
 ## 1.9.3 - 2026-12-30
 
 - Four new themes, the same as in C64 Visual Assembler: **Norton Commander** (the DOS file manager in text mode: blue panels in double cyan frames, yellow highlights, a cyan menu bar), **Classic Mac** (Mac OS 7 to 9: striped title bars, thin black frames), **Windows 11 Light** and **Windows 11 Dark** (rounded windows, one blue accent). Pick them with **Toggle theme** on the toolbar.

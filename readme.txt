@@ -1,11 +1,13 @@
-VA SID STUDIO 1.9.3 - INSTALLATION GUIDE
+VA SID STUDIO 1.9.4 - INSTALLATION GUIDE
 ==================================
 
 This guide covers installation on Windows, Linux and macOS.
 
 Project: https://github.com/zstarczali/va-sid-editor
 
-New in 1.9.3: four new themes (Norton Commander, Classic Mac,
+New in 1.9.4: the × close button sits in the middle of its frame in
+the Classic Mac title bars.
+1.9.3: four new themes (Norton Commander, Classic Mac,
 Windows 11 Light and Dark); the window title, splash screen and
 About window say Visual SID Studio.
 1.9.2: the Donation button is now Buy me a coffee, with a
